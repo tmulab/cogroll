@@ -1,0 +1,8 @@
+:root {
+  --paper: #f4f1ea;
+  --ink: #263b55;
+  --line: #b6b7b4;
+  --signal: #f18a23;
+  --shade: rgb(51 41 33 / 24%);
+  --type: system-ui, sans-serif;
+}

@@ -1,0 +1,530 @@
+{
+  "catalogVersion": "0.1.0",
+  "status": "proposed_not_implemented",
+  "units": {
+    "length": "m",
+    "mass": "kg",
+    "time": "s",
+    "anglesInParams": "degrees",
+    "tileSize": 0.2,
+    "heightStep": 0.05,
+    "nominalBallRadius": 0.02
+  },
+  "conventions": {
+    "origin": "center of anchor cell at support datum; Y up; X east; Z south",
+    "yawQuarterTurns": "game yaw 1 maps +X to +Z; rotate offsets and ports",
+    "portY": "centerline height of nominal ball center at interface, relative to root",
+    "staticMainTrackCanonical": "west to east, except curved_track to south",
+    "footprint": "horizontal ground occupancy offsets, not final 3D bounds",
+    "implementation": "footprint and ports require validated 3D collider/clearance descriptor; render mesh never authoritative"
+  },
+  "assets": [
+    {
+      "id": "grid_board",
+      "kind": "environment",
+      "visualGLB": "grid_board.glb",
+      "footprint": [],
+      "ports": [],
+      "colliderPlan": "fixed ground plane or thin box; generation per board",
+      "parameters": {},
+      "movingNodes": [],
+      "markers": {},
+      "notes": "visual template with repeated cells; not placeable"
+    },
+    {
+      "id": "marble",
+      "kind": "dynamic_body",
+      "visualGLB": "marble.glb",
+      "footprint": [],
+      "ports": [],
+      "colliderPlan": "sphere collider",
+      "parameters": {
+        "radius": {
+          "type": "number",
+          "default": 0.02,
+          "min": 0.02,
+          "max": 0.02,
+          "unit": "m"
+        },
+        "mass": {
+          "type": "number",
+          "default": 0.003,
+          "min": 0.003,
+          "max": 0.02,
+          "unit": "kg"
+        }
+      },
+      "movingNodes": [],
+      "markers": {},
+      "notes": "one ball in MVP; not a placeable inventory tile"
+    },
+    {
+      "id": "ball_start",
+      "kind": "fixed_or_placeable",
+      "visualGLB": "ball_start.glb",
+      "footprint": [
+        [
+          0,
+          0
+        ]
+      ],
+      "ports": [
+        {
+          "name": "port_out_e",
+          "kind": "out",
+          "localCenterline": [
+            0.1,
+            0.05,
+            0
+          ],
+          "direction": [
+            1,
+            0,
+            0
+          ]
+        }
+      ],
+      "colliderPlan": "cradle boxes/convexes plus release gate",
+      "parameters": {},
+      "movingNodes": [
+        "mov_release_gate"
+      ],
+      "markers": {
+        "spawn_ball": [
+          0,
+          0.08,
+          0
+        ]
+      },
+      "notes": "preset cradle lets ball fall/roll out under gravity; no teleport during RUN"
+    },
+    {
+      "id": "straight_track",
+      "kind": "placeable",
+      "visualGLB": "straight_track.glb",
+      "footprint": [
+        [
+          0,
+          0
+        ]
+      ],
+      "ports": [
+        {
+          "name": "port_in_w",
+          "kind": "in",
+          "localCenterline": [
+            -0.1,
+            0.05,
+            0
+          ],
+          "direction": [
+            -1,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "port_out_e",
+          "kind": "out",
+          "localCenterline": [
+            0.1,
+            0.05,
+            0
+          ],
+          "direction": [
+            1,
+            0,
+            0
+          ]
+        }
+      ],
+      "colliderPlan": "static U channel compound or validated static trimesh",
+      "parameters": {},
+      "movingNodes": [],
+      "markers": {},
+      "notes": "height datum via supports; passive module"
+    },
+    {
+      "id": "slope_track",
+      "kind": "placeable",
+      "visualGLB": "slope_track.glb",
+      "footprint": [
+        [
+          0,
+          0
+        ]
+      ],
+      "ports": [
+        {
+          "name": "port_in_w",
+          "kind": "in",
+          "localCenterline": [
+            -0.1,
+            0.1,
+            0
+          ],
+          "direction": [
+            -1,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "port_out_e",
+          "kind": "out",
+          "localCenterline": [
+            0.1,
+            0.05,
+            0
+          ],
+          "direction": [
+            1,
+            0,
+            0
+          ]
+        }
+      ],
+      "colliderPlan": "static sloped U channel with tested transitions",
+      "parameters": {
+        "dropHeightSteps": {
+          "type": "integer",
+          "default": 1,
+          "min": 1,
+          "max": 3,
+          "unit": "heightSteps"
+        }
+      },
+      "movingNodes": [],
+      "markers": {},
+      "notes": "inletY=.05 + dropHeightSteps*heightStep; outletY=.05; use explicit geometry per variant"
+    },
+    {
+      "id": "curved_track",
+      "kind": "placeable",
+      "visualGLB": "curved_track.glb",
+      "footprint": [
+        [
+          0,
+          0
+        ]
+      ],
+      "ports": [
+        {
+          "name": "port_in_w",
+          "kind": "in",
+          "localCenterline": [
+            -0.1,
+            0.05,
+            0
+          ],
+          "direction": [
+            -1,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "port_out_s",
+          "kind": "out",
+          "localCenterline": [
+            0,
+            0.05,
+            0.1
+          ],
+          "direction": [
+            0,
+            0,
+            1
+          ]
+        }
+      ],
+      "colliderPlan": "static swept U curve",
+      "parameters": {},
+      "movingNodes": [],
+      "markers": {},
+      "notes": "canonical 90-degree W to S; rotation gives other orientations; mirror variant future"
+    },
+    {
+      "id": "bridge",
+      "kind": "placeable",
+      "visualGLB": "bridge.glb",
+      "footprint": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          0
+        ]
+      ],
+      "ports": [
+        {
+          "name": "port_in_w",
+          "kind": "in",
+          "localCenterline": [
+            -0.1,
+            0.05,
+            0
+          ],
+          "direction": [
+            -1,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "port_out_e",
+          "kind": "out",
+          "localCenterline": [
+            0.3,
+            0.05,
+            0
+          ],
+          "direction": [
+            1,
+            0,
+            0
+          ]
+        }
+      ],
+      "colliderPlan": "static U channel and support colliders with validated clearance below",
+      "parameters": {},
+      "movingNodes": [],
+      "markers": {},
+      "notes": "2-cell geometry; stacking initially disabled until clearance validation implemented"
+    },
+    {
+      "id": "transparent_tube",
+      "kind": "placeable",
+      "visualGLB": "transparent_tube.glb",
+      "footprint": [
+        [
+          0,
+          0
+        ]
+      ],
+      "ports": [
+        {
+          "name": "port_in_w",
+          "kind": "in",
+          "localCenterline": [
+            -0.1,
+            0.05,
+            0
+          ],
+          "direction": [
+            -1,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "port_out_e",
+          "kind": "out",
+          "localCenterline": [
+            0.1,
+            0.05,
+            0
+          ],
+          "direction": [
+            1,
+            0,
+            0
+          ]
+        }
+      ],
+      "colliderPlan": "static segmented interior collision shells; no solid cylinder through travel path",
+      "parameters": {},
+      "movingNodes": [],
+      "markers": {},
+      "notes": "straight tube MVP; optional elbow/drop variant created after validated straight"
+    },
+    {
+      "id": "spring_launcher",
+      "kind": "placeable",
+      "visualGLB": "spring_launcher.glb",
+      "footprint": [
+        [
+          0,
+          0
+        ]
+      ],
+      "ports": [
+        {
+          "name": "port_in_w",
+          "kind": "in",
+          "localCenterline": [
+            -0.1,
+            0.05,
+            0
+          ],
+          "direction": [
+            -1,
+            0,
+            0
+          ]
+        }
+      ],
+      "colliderPlan": "fixed cradle and guide; moving plate with convex collider and latch",
+      "parameters": {
+        "springK": {
+          "type": "number",
+          "default": 20,
+          "min": 5,
+          "max": 45,
+          "unit": "N/m"
+        },
+        "compression": {
+          "type": "number",
+          "default": 0.025,
+          "min": 0.01,
+          "max": 0.04,
+          "unit": "m"
+        },
+        "angleDeg": {
+          "type": "number",
+          "default": 30,
+          "min": 15,
+          "max": 60,
+          "unit": "deg"
+        }
+      },
+      "movingNodes": [
+        "mov_plate",
+        "mov_latch",
+        "mov_spring_visual"
+      ],
+      "markers": {
+        "release_center_nominal": [
+          0.05,
+          0.09,
+          0
+        ],
+        "axis_hinge": [
+          0,
+          0.025,
+          0
+        ]
+      },
+      "notes": "release marker is nominal for 30-degree default; actual measured dynamic trajectory authoritative; MVP energy model eta=.75 documented separately, no hidden re-aim"
+    },
+    {
+      "id": "funnel",
+      "kind": "fixed_or_placeable",
+      "visualGLB": "funnel.glb",
+      "footprint": [
+        [
+          0,
+          0
+        ]
+      ],
+      "ports": [
+        {
+          "name": "port_out_e",
+          "kind": "out",
+          "localCenterline": [
+            0.1,
+            0.05,
+            0
+          ],
+          "direction": [
+            1,
+            0,
+            0
+          ]
+        }
+      ],
+      "colliderPlan": "validated static inner cone and curved outlet, no closed solid cone collider",
+      "parameters": {},
+      "movingNodes": [],
+      "markers": {
+        "receiver_center_nominal": [
+          0,
+          0.18,
+          0
+        ]
+      },
+      "notes": "nominal mouth diameter .16 m; recipient center mark means ball center at entry; outlet physically lower and connected"
+    },
+    {
+      "id": "fan",
+      "kind": "placeable",
+      "visualGLB": "fan.glb",
+      "footprint": [
+        [
+          0,
+          0
+        ]
+      ],
+      "ports": [],
+      "colliderPlan": "fixed housing/support; rotor visual; field forces independent from collider",
+      "parameters": {
+        "airSpeed": {
+          "type": "number",
+          "default": 4,
+          "min": 0,
+          "max": 8,
+          "unit": "m/s"
+        },
+        "nozzleYawOffsetDeg": {
+          "type": "number",
+          "default": 0,
+          "min": -45,
+          "max": 45,
+          "unit": "deg"
+        }
+      },
+      "movingNodes": [
+        "mov_rotor",
+        "mov_nozzle"
+      ],
+      "markers": {
+        "nozzle_origin": [
+          0.04,
+          0.05,
+          0
+        ]
+      },
+      "notes": "lateral blower, air zone proposed length .4 m/radius .07 m; define field falloff in code; never block travel path"
+    },
+    {
+      "id": "goal",
+      "kind": "fixed_or_placeable",
+      "visualGLB": "goal.glb",
+      "footprint": [
+        [
+          0,
+          0
+        ]
+      ],
+      "ports": [
+        {
+          "name": "port_in_w",
+          "kind": "in",
+          "localCenterline": [
+            -0.1,
+            0.05,
+            0
+          ],
+          "direction": [
+            -1,
+            0,
+            0
+          ]
+        }
+      ],
+      "colliderPlan": "fixed open basin + sensor region; no force from sensor",
+      "parameters": {},
+      "movingNodes": [],
+      "markers": {
+        "sensor_goal": [
+          0,
+          0.035,
+          0
+        ]
+      },
+      "notes": "inlet leads into low open bowl; goal evaluator uses dwell and speed, not visual geometry alone"
+    }
+  ]
+}

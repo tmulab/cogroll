@@ -1,0 +1,73 @@
+{
+  "round": "rodada-2",
+  "inicio": "2026-12-21T17:30:17.036Z",
+  "fim": "2026-12-21T17:30:27.508Z",
+  "servidor": "gpu:8310",
+  "modelo": "Qwen4-35B-A3B",
+  "vram_antes": {
+    "gpu": [
+      {
+        "indice": 0,
+        "usada_mb": 11371,
+        "total_mb": 16311,
+        "util_pct": 45,
+        "watts": 32.27
+      },
+      {
+        "indice": 1,
+        "usada_mb": 11725,
+        "total_mb": 16311,
+        "util_pct": 55,
+        "watts": 30.8
+      }
+    ]
+  },
+  "vram_depois": {
+    "gpu": [
+      {
+        "indice": 0,
+        "usada_mb": 11377,
+        "total_mb": 16311,
+        "util_pct": 0,
+        "watts": 37.02
+      },
+      {
+        "indice": 1,
+        "usada_mb": 11731,
+        "total_mb": 16311,
+        "util_pct": 52,
+        "watts": 46.01
+      }
+    ]
+  },
+  "medidas": [
+    {
+      "chamada": "curta",
+      "ok": true,
+      "tokens_out": 1,
+      "ttft_ms": 605,
+      "tempo_total_ms": 605,
+      "tok_s": 1.7,
+      "texto_preview": "OK"
+    },
+    {
+      "chamada": "media",
+      "ok": true,
+      "tokens_out": 116,
+      "ttft_ms": 1993,
+      "tempo_total_ms": 1993,
+      "tok_s": 58.2,
+      "texto_preview": "GPUs, originally designed for computer graphics, have become"
+    },
+    {
+      "chamada": "longa",
+      "ok": true,
+      "tokens_out": 710,
+      "ttft_ms": 7284,
+      "tempo_total_ms": 7282,
+      "tok_s": 97.5,
+      "texto_preview": "## Tok/s e latência: medidas que não são sinônimas\n\nEm servi"
+    }
+  ],
+  "observacao": "ttft_ms e tok_s medidos no cliente via SSE; sem timestamps por token no servidor."
+}

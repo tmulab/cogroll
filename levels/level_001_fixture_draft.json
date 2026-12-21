@@ -1,0 +1,85 @@
+{
+  "fixtureVersion": "0.1.0",
+  "levelId": "level_001",
+  "status": "candidate_not_run",
+  "purpose": "QA only; geometry and energy modeled on paper; no simulation has been run",
+  "candidatePlacedPieces": [
+    {
+      "id": "ramp_a",
+      "assetId": "slope_track",
+      "cell": {
+        "c": 1,
+        "r": 3
+      },
+      "anchorHeightSteps": 4,
+      "yawQuarterTurns": 0,
+      "params": {
+        "dropHeightSteps": 1
+      }
+    },
+    {
+      "id": "ramp_b",
+      "assetId": "slope_track",
+      "cell": {
+        "c": 2,
+        "r": 3
+      },
+      "anchorHeightSteps": 3,
+      "yawQuarterTurns": 0,
+      "params": {
+        "dropHeightSteps": 1
+      }
+    },
+    {
+      "id": "launcher",
+      "assetId": "spring_launcher",
+      "cell": {
+        "c": 3,
+        "r": 3
+      },
+      "anchorHeightSteps": 3,
+      "yawQuarterTurns": 0,
+      "params": {
+        "springK": 20,
+        "compression": 0.025,
+        "angleDeg": 30
+      }
+    }
+  ],
+  "approximateAnalyticalCheck": {
+    "releaseCenterWorld": [
+      0.75,
+      0.24,
+      0.7
+    ],
+    "targetCenterWorld": [
+      1.1,
+      0.18,
+      0.7
+    ],
+    "horizontalDistance": 0.35,
+    "targetHeightDelta": -0.06,
+    "thetaDeg": 30,
+    "idealTargetLaunchSpeedMps": 1.75,
+    "springEnergyJ": 0.00625,
+    "energyModelEffectiveEfficiency": 0.75,
+    "energyModelSpeedMps": 1.77
+  },
+  "expectedAfterCalibration": {
+    "status": "SOLVED",
+    "runsSuggested": 10,
+    "compareWithFailures": [
+      "remove launcher",
+      "compression=.01",
+      "rotate launcher 90 degrees"
+    ]
+  },
+  "requiredEvidence": [
+    "fixed-step trace",
+    "observed launch position and velocity",
+    "capture sensor and dwell",
+    "same-platform repeated outcomes",
+    "negative control outcomes"
+  ],
+  "notes": "This is not an implemented solution or a verified playthrough. Calibrate physical geometry/controller and record test results; do not expose candidate placements in public puzzle UI."
+}

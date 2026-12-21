@@ -1,0 +1,73 @@
+{
+  "round": "rodada-1",
+  "inicio": "2026-12-21T17:29:28.645Z",
+  "fim": "2026-12-21T17:29:40.093Z",
+  "servidor": "gpu:8310",
+  "modelo": "Qwen4-35B-A3B",
+  "vram_antes": {
+    "gpu": [
+      {
+        "indice": 0,
+        "usada_mb": 11671,
+        "total_mb": 16311,
+        "util_pct": 0,
+        "watts": 19.77
+      },
+      {
+        "indice": 1,
+        "usada_mb": 12101,
+        "total_mb": 16311,
+        "util_pct": 0,
+        "watts": 20.41
+      }
+    ]
+  },
+  "vram_depois": {
+    "gpu": [
+      {
+        "indice": 0,
+        "usada_mb": 11377,
+        "total_mb": 16311,
+        "util_pct": 47,
+        "watts": 39.62
+      },
+      {
+        "indice": 1,
+        "usada_mb": 11731,
+        "total_mb": 16311,
+        "util_pct": 52,
+        "watts": 39.49
+      }
+    ]
+  },
+  "medidas": [
+    {
+      "chamada": "curta",
+      "ok": true,
+      "tokens_out": 1,
+      "ttft_ms": 807,
+      "tempo_total_ms": 807,
+      "tok_s": 1.2,
+      "texto_preview": "OK"
+    },
+    {
+      "chamada": "media",
+      "ok": true,
+      "tokens_out": 128,
+      "ttft_ms": 2745,
+      "tempo_total_ms": 2744,
+      "tok_s": 46.6,
+      "texto_preview": "As GPUs, unidades de processamento gráfico originally projet"
+    },
+    {
+      "chamada": "longa",
+      "ok": true,
+      "tokens_out": 512,
+      "ttft_ms": 7166,
+      "tempo_total_ms": 7165,
+      "tok_s": 71.5,
+      "texto_preview": "## Tok/s e latência: dois eixos, não um\n\nEm servidores de in"
+    }
+  ],
+  "observacao": "ttft_ms e tok_s medidos no cliente via SSE; sem timestamps por token no servidor."
+}

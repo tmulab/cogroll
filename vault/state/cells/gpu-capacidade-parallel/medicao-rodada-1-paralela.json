@@ -1,0 +1,67 @@
+{
+  "round": "rodada-1-paralela",
+  "tipo": "paralela",
+  "inicio": "2026-12-21T17:30:02.110Z",
+  "fim": "2026-12-21T17:30:07.003Z",
+  "servidor": "gpu:8310",
+  "modelo": "Qwen4-35B-A3B",
+  "vram_antes": {
+    "gpu": [
+      {
+        "indice": 0,
+        "usada_mb": 11671,
+        "total_mb": 16311,
+        "util_pct": 54,
+        "watts": 30.64
+      },
+      {
+        "indice": 1,
+        "usada_mb": 12105,
+        "total_mb": 16311,
+        "util_pct": 51,
+        "watts": 29.97
+      }
+    ]
+  },
+  "vram_depois": {
+    "gpu": [
+      {
+        "indice": 0,
+        "usada_mb": 11371,
+        "total_mb": 16311,
+        "util_pct": 15,
+        "watts": 35.91
+      },
+      {
+        "indice": 1,
+        "usada_mb": 11725,
+        "total_mb": 16311,
+        "util_pct": 0,
+        "watts": 37.45
+      }
+    ]
+  },
+  "cargas": [
+    {
+      "sessao": "carga-1-modelo-carregado",
+      "ok": true,
+      "modelo": "Qwen4-35B-A3B",
+      "tokens_out": 100,
+      "ttft_ms": 2904,
+      "tempo_total_ms": 2903,
+      "tok_s": 34.4,
+      "texto_preview": "## Métricas fundamentais de inferência de LLM\n\n**Tok/s (toke"
+    },
+    {
+      "sessao": "carga-2-modelo-nao-carregado",
+      "ok": true,
+      "modelo": "modelo-inexistente-teste",
+      "tokens_out": 100,
+      "ttft_ms": 3925,
+      "tempo_total_ms": 3925,
+      "tok_s": 25.5,
+      "texto_preview": "# Métricas de Desempenho em Inferência de LLM\n\nTrês métricas"
+    }
+  ],
+  "observacao": "Duas cargas simultâneas; carga-2 pede modelo inexistente para observar fila/erro honestamente. ttft/tok_s medidos no cliente via SSE."
+}

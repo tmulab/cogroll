@@ -1,0 +1,933 @@
+{
+  "schema": "cellular-mode/install-manifest",
+  "version": 1,
+  "source": {
+    "name": "cellular-mode",
+    "version": "2.0.0",
+    "revision": "2f6c5b2b87e71106e9100756cbd360536f22c2af"
+  },
+  "profile": "standard",
+  "components": [
+    {
+      "id": "method-core",
+      "componentVersion": "1.1.0"
+    },
+    {
+      "id": "cellmode-cli",
+      "componentVersion": "1.0.0"
+    },
+    {
+      "id": "adaptive",
+      "componentVersion": "1.0.0"
+    },
+    {
+      "id": "engineering-skills",
+      "componentVersion": "1.0.0"
+    },
+    {
+      "id": "prompt-builder",
+      "componentVersion": "1.0.0"
+    },
+    {
+      "id": "verification",
+      "componentVersion": "1.0.0"
+    }
+  ],
+  "installedAt": "2026-12-21T14:45:06.410Z",
+  "target": {
+    "name": "whizzball"
+  },
+  "files": [
+    {
+      "path": ".claude/settings.adaptive.json",
+      "mode": "copy",
+      "created": true,
+      "sha256Before": null,
+      "sha256After": "dcc5fad2ebe79717af1fdfca3d6925893e045bbf48cba63a6aeb5a2e68b30340"
+    },
+    {
+      "path": ".claude/skills/builder/SKILL.md",
+      "mode": "copy",
+      "created": true,
+      "sha256Before": null,
+      "sha256After": "f98837945e2d99ff63cb26fca742767b189f0df42b9d710a067750540874fec1"
+    },
+    {
+      "path": ".claude/skills/construtor/SKILL.md",
+      "mode": "copy",
+      "created": true,
+      "sha256Before": null,
+      "sha256After": "229abd13d4a1cab72015e436c81b6b27471d2dcb6db8e01e25abf59842307de0"
+    },
+    {
+      "path": ".claude/skills/explore/SKILL.md",
+      "mode": "copy",
+      "created": true,
+      "sha256Before": null,
+      "sha256After": "ecd24d7da5a93e7af3d478804c560df1287a8b7b3b97fb67dcb4a730c7d6d869"
+    },
+    {
+      "path": ".claude/skills/focus/SKILL.md",
+      "mode": "copy",
+      "created": true,
+      "sha256Before": null,
+      "sha256After": "f55b9bf45ac7ef48f23103273d8f69b7ea33999630f866e22faf86df78124876"
+    },
+    {
+      "path": ".claude/skills/modocansado/SKILL.md",
+      "mode": "copy",
+      "created": true,
+      "sha256Before": null,
+      "sha256After": "9967906e904d8a3724c54bbd4c49fe9bd38be574b802e15dc1b5ee939ec64474"
+    },
+    {
+      "path": ".claude/skills/modoestoubem/SKILL.md",
+      "mode": "copy",
+      "created": true,
+      "sha256Before": null,
+      "sha256After": "9edb280c2962e4f7a05da597d3833133c0005f57570d80d21e9a81adcff39754"
+    },
+    {
+      "path": ".claude/skills/modoexplorar/SKILL.md",
+      "mode": "copy",
+      "created": true,
+      "sha256Before": null,
+      "sha256After": "ed3e9c5539b0a89c5f90ea9a2772b62df17dcdcb59f9e561f292a7a6de90bdc1"
+    },
+    {
+      "path": ".claude/skills/modofoco/SKILL.md",
+      "mode": "copy",
+      "created": true,
+      "sha256Before": null,
+      "sha256After": "ae8d91e4242206ff45ec133796ee27cf83aabc8aa5b2d5f9b9d9ef9acc4b11ae"
+    },
+    {
+      "path": ".claude/skills/ready/SKILL.md",
+      "mode": "copy",
+      "created": true,
+      "sha256Before": null,
+      "sha256After": "854a54f88222de154d0a6398966ea961276cda65ec60e8fba3be4d000b1b2322"
+    },
+    {
+      "path": ".claude/skills/tired/SKILL.md",
+      "mode": "copy",
+      "created": true,
+      "sha256Before": null,
+      "sha256After": "f884f4929c3e89057e5b2ee625c283d5faa2e304a03ed856be34b53660daadde"
+    },
+    {
+      "path": ".gitignore",
+      "mode": "generate",
+      "created": true,
+      "sha256Before": null,
+      "sha256After": "9dfa3e20ea72c83ef528ddd109a89eba38375e8946e6b7377eba93bf6f0e705f"
+    },
+    {
+      "path": "AGENTS.md",
+      "mode": "generate",
+      "created": true,
+      "sha256Before": null,
+      "sha256After": "e317dc7c4500da0702fc55d6c87dc5826af704cf0fb9a609461b8f0741032c0b"
+    },
+    {
+      "path": "adaptive/policies/boundaries.md",
+      "mode": "copy",
+      "created": true,
+      "sha256Before": null,
+      "sha256After": "3ddacc312c8445d12979e75c0d517feb3684bcc206fc6b6573f615f0f4e7a2ce"
+    },
+    {
+      "path": "adaptive/policies/explore.md",
+      "mode": "copy",
+      "created": true,
+      "sha256Before": null,
+      "sha256After": "aecfdbfaa1ed2c49d4a913ad0d029281653599a90077f0240d913b1f9b3d0c13"
+    },
+    {
+      "path": "adaptive/policies/focus.md",
+      "mode": "copy",
+      "created": true,
+      "sha256Before": null,
+      "sha256After": "0e733e9b724b99c9dc74c4d8b76c55488ef8d5f0275c4c94de09d71513a7cac7"
+    },
+    {
+      "path": "adaptive/policies/ready.md",
+      "mode": "copy",
+      "created": true,
+      "sha256Before": null,
+      "sha256After": "963ab857a4ca5ef6df0bfe89b2736cfb990fad7a4581a4dda1975002de9f1310"
+    },
+    {
+      "path": "adaptive/policies/tired.md",
+      "mode": "copy",
+      "created": true,
+      "sha256Before": null,
+      "sha256After": "c0796295fe9de3af117654a06b0c816ef20721e96af761c3853b8382b8c5fa7d"
+    },
+    {
+      "path": "skills/builder/SKILL.md",
+      "mode": "copy",
+      "created": true,
+      "sha256Before": null,
+      "sha256After": "50e054e3da85316e301c3e0ab3b6c34c81ab43ca2053552368bf057df9dc08c5"
+    },
+    {
+      "path": "skills/cell/SKILL.md",
+      "mode": "copy",
+      "created": true,
+      "sha256Before": null,
+      "sha256After": "b6f64f823198657d19c0e0265c43cc3aaf3ee77c0fa989f6e2c7383589677fc2"
+    },
+    {
+      "path": "skills/coverage/SKILL.md",
+      "mode": "copy",
+      "created": true,
+      "sha256Before": null,
+      "sha256After": "b6bb9457f3ccd2086078aaca6c206fb856c002d2eb7d89a9b4254a678530092e"
+    },
+    {
+      "path": "skills/decisions/SKILL.md",
+      "mode": "copy",
+      "created": true,
+      "sha256Before": null,
+      "sha256After": "9089431195946f92c0100912104e3db6d3933d8fc3a3030d25d344219fa0c8a7"
+    },
+    {
+      "path": "skills/harden/SKILL.md",
+      "mode": "copy",
+      "created": true,
+      "sha256Before": null,
+      "sha256After": "1d6bb5d1e486c60b520eee4c501da1a0afe9ca3a6d7ba751c00925c357efd055"
+    },
+    {
+      "path": "skills/mode/SKILL.md",
+      "mode": "copy",
+      "created": true,
+      "sha256Before": null,
+      "sha256After": "09f04fda61203bd515d2947c67d40f247860fcce18de82f00c20d86afd1e0443"
+    },
+    {
+      "path": "skills/operation/SKILL.md",
+      "mode": "copy",
+      "created": true,
+      "sha256Before": null,
+      "sha256After": "acfb814d28bd7e291113d8e774dc252a31a50eedb21807e098072951cf5d8383"
+    },
+    {
+      "path": "skills/pause/SKILL.md",
+      "mode": "copy",
+      "created": true,
+      "sha256Before": null,
+      "sha256After": "135b170f801624a566e34d74eb44a6aa09dd14f90519abc23418d3a9f789cad1"
+    },
+    {
+      "path": "skills/port/SKILL.md",
+      "mode": "copy",
+      "created": true,
+      "sha256Before": null,
+      "sha256After": "705818ae724959aadd7647b7e18cc33b8e303130cf64d88daf281cab074e729c"
+    },
+    {
+      "path": "skills/protect/SKILL.md",
+      "mode": "copy",
+      "created": true,
+      "sha256Before": null,
+      "sha256After": "e058b254d4387f8b5abb0651fdc5cba783d8f46879289af3345809fdd9e8f77b"
+    },
+    {
+      "path": "skills/sanity/SKILL.md",
+      "mode": "copy",
+      "created": true,
+      "sha256Before": null,
+      "sha256After": "a8745fb8d758098cddf2217e54c1a10ed65599fcc9f01c75e24b89a00779cd4a"
+    },
+    {
+      "path": "skills/verify/SKILL.md",
+      "mode": "copy",
+      "created": true,
+      "sha256Before": null,
+      "sha256After": "e6ab049bed56ceff5fbbc8115d0ca4d41e93bca518b43590b0e1bb97b16b7ef9"
+    },
+    {
+      "path": "skills/verify/false-green.md",
+      "mode": "copy",
+      "created": true,
+      "sha256Before": null,
+      "sha256After": "1708b093c39cd7735fb212a4508530d38dc1ac58aa8298f9edc1ba5709e0db0b"
+    },
+    {
+      "path": "skills/worker/SKILL.md",
+      "mode": "copy",
+      "created": true,
+      "sha256Before": null,
+      "sha256After": "5823eff41b11325e8a1d0cd3f2347e496e4e0386cd2300451ea2c152267578ad"
+    },
+    {
+      "path": "tools/adaptive/cli.mjs",
+      "mode": "copy",
+      "created": true,
+      "sha256Before": null,
+      "sha256After": "96bad84dbde9c3c51e29fdf5a6bb8178b75c16d3720bc005b6dd18ed94331fb3"
+    },
+    {
+      "path": "tools/adaptive/commands.mjs",
+      "mode": "copy",
+      "created": true,
+      "sha256Before": null,
+      "sha256After": "cda5573f4c157bf886e7e065c67adeece7015839570fe6b49bc431fd20569ac9"
+    },
+    {
+      "path": "tools/adaptive/context.mjs",
+      "mode": "copy",
+      "created": true,
+      "sha256Before": null,
+      "sha256After": "f5c58b9008dc2a2830d8c2a8789ddedf31e631c4a9cbd254e9b6c8b0d58d564c"
+    },
+    {
+      "path": "tools/adaptive/errors.mjs",
+      "mode": "copy",
+      "created": true,
+      "sha256Before": null,
+      "sha256After": "074da164da4ec745b58f319979a67d516d6f71fa1bf730269012625a4ba6b8de"
+    },
+    {
+      "path": "tools/adaptive/hook.mjs",
+      "mode": "copy",
+      "created": true,
+      "sha256Before": null,
+      "sha256After": "186a0f50f8d3c1a5a35e48f00150b3c33149f499c278764c1e1c59fba2380e27"
+    },
+    {
+      "path": "tools/adaptive/io.mjs",
+      "mode": "copy",
+      "created": true,
+      "sha256Before": null,
+      "sha256After": "2a2def24902d44f5932b7048367d8a3303d43d22a6cb212d93c1ac40f4207cc8"
+    },
+    {
+      "path": "tools/adaptive/main.mjs",
+      "mode": "copy",
+      "created": true,
+      "sha256Before": null,
+      "sha256After": "db08012710567438aba42e78f017f9d76bc5d413a20370e689cb9b4a9c59e26e"
+    },
+    {
+      "path": "tools/adaptive/modes.mjs",
+      "mode": "copy",
+      "created": true,
+      "sha256Before": null,
+      "sha256After": "8d7192265a139abf6aa835de89d559a497bb44bf30b869f7925690a3ff9cb4d4"
+    },
+    {
+      "path": "tools/adaptive/schema.mjs",
+      "mode": "copy",
+      "created": true,
+      "sha256Before": null,
+      "sha256After": "4ccd71f8f94831536a15ac0fa0c67f92ca510d57e53c016076950da92d186414"
+    },
+    {
+      "path": "tools/adaptive/transitions.mjs",
+      "mode": "copy",
+      "created": true,
+      "sha256Before": null,
+      "sha256After": "587fbdba901a1e94b76cbed50e6b7645d991d57b4ddba79067a9f928279e34d8"
+    },
+    {
+      "path": "tools/adaptive/types.mjs",
+      "mode": "copy",
+      "created": true,
+      "sha256Before": null,
+      "sha256After": "8f32be9904f7b16dcea9e4d340924f0681f73a9ece8e2d5e65028abbd9ab16c7"
+    },
+    {
+      "path": "tools/adaptive/validity.mjs",
+      "mode": "copy",
+      "created": true,
+      "sha256Before": null,
+      "sha256After": "6119e74abf12549284f8a2a3b086a30c5fc03861f1e0856641919cf3d667c794"
+    },
+    {
+      "path": "tools/cellmode/activate.mjs",
+      "mode": "copy",
+      "created": true,
+      "sha256Before": null,
+      "sha256After": "789bf0e0bc06c42241ee0e5d6ebacb3ca879d9ae59b9c4d282d1131eeeb6e805"
+    },
+    {
+      "path": "tools/cellmode/args.mjs",
+      "mode": "copy",
+      "created": true,
+      "sha256Before": null,
+      "sha256After": "712ea8b8e8a3ead9a47c65c83034e2faea446b6f22590492bfdba870a8f6ffe3"
+    },
+    {
+      "path": "tools/cellmode/cell-file.mjs",
+      "mode": "copy",
+      "created": true,
+      "sha256Before": null,
+      "sha256After": "d6f48c99c7c128a4c3884ed0ef57049bbbdc01f82a84607189ce118bb49c477c"
+    },
+    {
+      "path": "tools/cellmode/cell-in-operation-rules.mjs",
+      "mode": "copy",
+      "created": true,
+      "sha256Before": null,
+      "sha256After": "2315dac9453bdfb87c3400aaa0dee1ecce05fe59355b064599170f82464a0ceb"
+    },
+    {
+      "path": "tools/cellmode/cell-in-operation-state.mjs",
+      "mode": "copy",
+      "created": true,
+      "sha256Before": null,
+      "sha256After": "fdc1c61deb498787fdc8fc5e0e1a8a0e767d6bdcb344b8f7df25e04bafb91d0a"
+    },
+    {
+      "path": "tools/cellmode/cell-in-operation.mjs",
+      "mode": "copy",
+      "created": true,
+      "sha256Before": null,
+      "sha256After": "8c3ceb24f0bee741d9eb3dafffa95e93b05cd6a2e53ca031f8577137a79d79b3"
+    },
+    {
+      "path": "tools/cellmode/check-git.mjs",
+      "mode": "copy",
+      "created": true,
+      "sha256Before": null,
+      "sha256After": "89adcc54cc00189ef66f05b8478aab29a3d21a4596c2cc7afb821064361cbf5f"
+    },
+    {
+      "path": "tools/cellmode/check-layer.mjs",
+      "mode": "copy",
+      "created": true,
+      "sha256Before": null,
+      "sha256After": "00785f6ca731690f0ff97989fc3d8eabb2606a08a5120ded4de405e7e66214db"
+    },
+    {
+      "path": "tools/cellmode/check-operation.mjs",
+      "mode": "copy",
+      "created": true,
+      "sha256Before": null,
+      "sha256After": "1dc3043ed89e7ff2ff28f0d99c3513bc4eb1beb0da8f9893444c38ebef7608a7"
+    },
+    {
+      "path": "tools/cellmode/check-report.mjs",
+      "mode": "copy",
+      "created": true,
+      "sha256Before": null,
+      "sha256After": "96bb38b7e7655bfb61de203ca77afaf56039a0ccf23c7dcc3be1ba7af8328fc8"
+    },
+    {
+      "path": "tools/cellmode/check.mjs",
+      "mode": "copy",
+      "created": true,
+      "sha256Before": null,
+      "sha256After": "372d22694367407841e863ebf700c2ec40f24e687928bf8d4b9b3deb342eddea"
+    },
+    {
+      "path": "tools/cellmode/cli.mjs",
+      "mode": "copy",
+      "created": true,
+      "sha256Before": null,
+      "sha256After": "84fe879da6d837fc1bb0438433c1e506743fc2f9f7d7eb9bbb4c7b358a982dae"
+    },
+    {
+      "path": "tools/cellmode/clock.mjs",
+      "mode": "copy",
+      "created": true,
+      "sha256Before": null,
+      "sha256After": "49a3b4c6dff09d11f59466b2917e6ad95b2ebb249bb7f1f107c25130049726ac"
+    },
+    {
+      "path": "tools/cellmode/commands.mjs",
+      "mode": "copy",
+      "created": true,
+      "sha256Before": null,
+      "sha256After": "dec40721ca090eef3681ae27607d729244bcebdb27d2a21dc7826babab745515"
+    },
+    {
+      "path": "tools/cellmode/conflicts.mjs",
+      "mode": "copy",
+      "created": true,
+      "sha256Before": null,
+      "sha256After": "a52525115d289ce50e84a8a8eddaa0e75b0dbd4c97f2eaf742a46fc10331cffe"
+    },
+    {
+      "path": "tools/cellmode/deps.mjs",
+      "mode": "copy",
+      "created": true,
+      "sha256Before": null,
+      "sha256After": "2f0ac854f8dc8133580295898f46b9e84995d06aa3eba0989390ba7947b9abd5"
+    },
+    {
+      "path": "tools/cellmode/errors.mjs",
+      "mode": "copy",
+      "created": true,
+      "sha256Before": null,
+      "sha256After": "110daf2d4dc4c4a2d9c522dba533a9fdc30e39f64f18def72faaf49e348457d5"
+    },
+    {
+      "path": "tools/cellmode/fields.mjs",
+      "mode": "copy",
+      "created": true,
+      "sha256Before": null,
+      "sha256After": "267a36c34318eaa5ca68c002e8f8d64b70b969c4692ceba50fac1c2fcdf16809"
+    },
+    {
+      "path": "tools/cellmode/index-table.mjs",
+      "mode": "copy",
+      "created": true,
+      "sha256Before": null,
+      "sha256After": "88e419cd35205ca4a2209f7573d1800165e7dbf816ab0549ae26f020b19a030e"
+    },
+    {
+      "path": "tools/cellmode/log.mjs",
+      "mode": "copy",
+      "created": true,
+      "sha256Before": null,
+      "sha256After": "2b8fa7c5c712dafd240550f0741d33d4e9d015a0ecb3a95853acff58dac339c3"
+    },
+    {
+      "path": "tools/cellmode/main.mjs",
+      "mode": "copy",
+      "created": true,
+      "sha256Before": null,
+      "sha256After": "f56fdd80ffb3817eb175929a7c00b8a3a8a182b8b662a6f8b78945d187a202a7"
+    },
+    {
+      "path": "tools/cellmode/operation-commands.mjs",
+      "mode": "copy",
+      "created": true,
+      "sha256Before": null,
+      "sha256After": "5d1c1009e1c2578479dd0e357aafcc4553d47d3fdda250ffdc0a1be3c6314ed8"
+    },
+    {
+      "path": "tools/cellmode/operation-file.mjs",
+      "mode": "copy",
+      "created": true,
+      "sha256Before": null,
+      "sha256After": "3f8e2d3cdfcd253e243d91c3ef5adc40dfd15538c8e3edaf7d52588f2f959c29"
+    },
+    {
+      "path": "tools/cellmode/operation-log.mjs",
+      "mode": "copy",
+      "created": true,
+      "sha256Before": null,
+      "sha256After": "77ee35894076ec37c5fd4ae459a5d31b9dd180d05fe0e6e013561366122d9d0d"
+    },
+    {
+      "path": "tools/cellmode/operation-lookup.mjs",
+      "mode": "copy",
+      "created": true,
+      "sha256Before": null,
+      "sha256After": "00ab98663b4ee8ab9189f06e8df853be930514a76de483577675916432a5c035"
+    },
+    {
+      "path": "tools/cellmode/paths.mjs",
+      "mode": "copy",
+      "created": true,
+      "sha256Before": null,
+      "sha256After": "060ce15d67091c3ba0e8fa5628ea7fb73cd161b5742c950670e8ca980ec12f8b"
+    },
+    {
+      "path": "tools/cellmode/projections.mjs",
+      "mode": "copy",
+      "created": true,
+      "sha256Before": null,
+      "sha256After": "a1115fdfaef5827e83de0c8f378e576c1c94dd8ff60672cf701a38cd0978a8d2"
+    },
+    {
+      "path": "tools/cellmode/report-command.mjs",
+      "mode": "copy",
+      "created": true,
+      "sha256Before": null,
+      "sha256After": "2c44c0e933b498e3e451acd8b7381190749f16379bf845e8f7925005114fa5cc"
+    },
+    {
+      "path": "tools/cellmode/report-model.mjs",
+      "mode": "copy",
+      "created": true,
+      "sha256Before": null,
+      "sha256After": "c6e5c4b8257ea02b6b1ea1b6eccd9030f848b1a2104e0e9a2a4d257babb1e017"
+    },
+    {
+      "path": "tools/cellmode/report-svg.mjs",
+      "mode": "copy",
+      "created": true,
+      "sha256Before": null,
+      "sha256After": "5ae9f46d182cc40197eedd885e7cb91cb5c038e76b84af3497e4d88a1ae3e9fa"
+    },
+    {
+      "path": "tools/cellmode/skeleton.mjs",
+      "mode": "copy",
+      "created": true,
+      "sha256Before": null,
+      "sha256After": "162be456921765f34b5537bb72a3ee799c879054793d80535617cbe98b366773"
+    },
+    {
+      "path": "tools/cellmode/slug.mjs",
+      "mode": "copy",
+      "created": true,
+      "sha256Before": null,
+      "sha256After": "6d5ebd45abd585282e29a7e6668e8e2a303b5034f2374abd684df67409cd2e6f"
+    },
+    {
+      "path": "tools/cellmode/state.mjs",
+      "mode": "copy",
+      "created": true,
+      "sha256Before": null,
+      "sha256After": "26200aaf71806b39b0a5bc5fca9ec614ad5c911c6948fd496826a3396f90214f"
+    },
+    {
+      "path": "tools/cellmode/transitions.mjs",
+      "mode": "copy",
+      "created": true,
+      "sha256Before": null,
+      "sha256After": "48ffe32cfb1240f47054a9c21e401c230978046416699fa97865ebfab162ac65"
+    },
+    {
+      "path": "tools/cellmode/types.mjs",
+      "mode": "copy",
+      "created": true,
+      "sha256Before": null,
+      "sha256After": "7426c6f9eb1035fb623d06cfbc74cccda1266fc649e2b82597a6821cc45adb26"
+    },
+    {
+      "path": "tools/prompt-builder/accept.mjs",
+      "mode": "copy",
+      "created": true,
+      "sha256Before": null,
+      "sha256After": "3715c30046d9970264a7b3dd46c7a1e4c674181ed674c1dd2cc6f97a12f6d9f0"
+    },
+    {
+      "path": "tools/prompt-builder/adapters.mjs",
+      "mode": "copy",
+      "created": true,
+      "sha256Before": null,
+      "sha256After": "89db539e0ce3a7dfaa1f3e7827f45dec82a48da51bb546866aca6c82c59dace6"
+    },
+    {
+      "path": "tools/prompt-builder/answers.mjs",
+      "mode": "copy",
+      "created": true,
+      "sha256Before": null,
+      "sha256After": "5b2011b92dac72876e8831eef729172f99883c792991348fb6be96fc8f2f805b"
+    },
+    {
+      "path": "tools/prompt-builder/approve.mjs",
+      "mode": "copy",
+      "created": true,
+      "sha256Before": null,
+      "sha256After": "5bac8e4b98ce03811b131e2320aa94aa6fe696b746974974c9d7a2bcbed7eb4a"
+    },
+    {
+      "path": "tools/prompt-builder/cli-shared.mjs",
+      "mode": "copy",
+      "created": true,
+      "sha256Before": null,
+      "sha256After": "54214770da46642d919b3baf80b0854a7b59a5959b86a91dd654cf850480457f"
+    },
+    {
+      "path": "tools/prompt-builder/cli.mjs",
+      "mode": "copy",
+      "created": true,
+      "sha256Before": null,
+      "sha256After": "106672bf563303e72ef5a87153c7acba0a7b0ddff7b63afe0ea3c80df2120e88"
+    },
+    {
+      "path": "tools/prompt-builder/commands-approve.mjs",
+      "mode": "copy",
+      "created": true,
+      "sha256Before": null,
+      "sha256After": "bd807997d9bf9339391c5f890f9d6d3533884d505722bbd354b51b791c0aa6a8"
+    },
+    {
+      "path": "tools/prompt-builder/commands-decide.mjs",
+      "mode": "copy",
+      "created": true,
+      "sha256Before": null,
+      "sha256After": "f045d0914f47fc4d954eae9b0fe24119229c4efdeccbb6ee09a1317ba9d58254"
+    },
+    {
+      "path": "tools/prompt-builder/commands.mjs",
+      "mode": "copy",
+      "created": true,
+      "sha256Before": null,
+      "sha256After": "9f0486789c0fe6aa16ef9bf4b2cda389be46db8e57cdb6f805cec2b60a674f7c"
+    },
+    {
+      "path": "tools/prompt-builder/conflicts.mjs",
+      "mode": "copy",
+      "created": true,
+      "sha256Before": null,
+      "sha256After": "fc179568a185760d7a6174f919cab7d83e0b5271de9235ae99c3a44641cea8b0"
+    },
+    {
+      "path": "tools/prompt-builder/contract-shape.mjs",
+      "mode": "copy",
+      "created": true,
+      "sha256Before": null,
+      "sha256After": "75269198b3bcdf50adb152ba181825c1f3d452a146232bddceabbb7ee3abc2b6"
+    },
+    {
+      "path": "tools/prompt-builder/decisions.mjs",
+      "mode": "copy",
+      "created": true,
+      "sha256Before": null,
+      "sha256After": "f0de2e60d940dca932a4deb1d22a88deb5191042c86a5ac48a1fbcb122f339ce"
+    },
+    {
+      "path": "tools/prompt-builder/draft.mjs",
+      "mode": "copy",
+      "created": true,
+      "sha256Before": null,
+      "sha256After": "aadd0721e19ca1a31a4c70e4c16ef7339c749be55d66a46b03fae7b985f8d7b1"
+    },
+    {
+      "path": "tools/prompt-builder/errors.mjs",
+      "mode": "copy",
+      "created": true,
+      "sha256Before": null,
+      "sha256After": "4b293e417f4e145e80be25b707944ca15b31295a7e6dec93060b460b0ad10b61"
+    },
+    {
+      "path": "tools/prompt-builder/fields.mjs",
+      "mode": "copy",
+      "created": true,
+      "sha256Before": null,
+      "sha256After": "b4eda3122d156faeacb07ed5ad00e1b1ddec3c94745fed51e351a292349a7f30"
+    },
+    {
+      "path": "tools/prompt-builder/first-cell-parts.mjs",
+      "mode": "copy",
+      "created": true,
+      "sha256Before": null,
+      "sha256After": "f67de8941d617369581fd56d2ef874de03922343805302226296816b6f89a1ca"
+    },
+    {
+      "path": "tools/prompt-builder/first-cell-preview.mjs",
+      "mode": "copy",
+      "created": true,
+      "sha256Before": null,
+      "sha256After": "ea0e61c2813c46728d9c09085bac39ab4915c627f4f27f96b506d2f75a0077b3"
+    },
+    {
+      "path": "tools/prompt-builder/first-cell.mjs",
+      "mode": "copy",
+      "created": true,
+      "sha256Before": null,
+      "sha256After": "134d9262c8594c95bfb60e1de94d5ae3e5ef9132d84e7ab31ce3e49a31b66273"
+    },
+    {
+      "path": "tools/prompt-builder/inspect.mjs",
+      "mode": "copy",
+      "created": true,
+      "sha256Before": null,
+      "sha256After": "bdeafcf25dbbe334cd973392b0d28ca2e1e37935fd13eb0ada7e920bd459179a"
+    },
+    {
+      "path": "tools/prompt-builder/main.mjs",
+      "mode": "copy",
+      "created": true,
+      "sha256Before": null,
+      "sha256After": "561f424ca578f8ca19aeef843ce347b08e01803bab5900e592af10c9a219b81d"
+    },
+    {
+      "path": "tools/prompt-builder/prompt-data.mjs",
+      "mode": "copy",
+      "created": true,
+      "sha256Before": null,
+      "sha256After": "1f788426c492a99811bd4dbc7df67e83bba32ca6f3bfa1ca3539aa91b8ce5738"
+    },
+    {
+      "path": "tools/prompt-builder/prompt-layers.mjs",
+      "mode": "copy",
+      "created": true,
+      "sha256Before": null,
+      "sha256After": "7f88913cc9f4c9ba92834ca59b44e0b7cce2fc8a3eae3ff57d15249ea4b44d17"
+    },
+    {
+      "path": "tools/prompt-builder/prompt-rules.mjs",
+      "mode": "copy",
+      "created": true,
+      "sha256Before": null,
+      "sha256After": "e935a781a8c7577ac93fad9de22c070f1d8da32c9e39a4b2a1d1dc15b4cd649b"
+    },
+    {
+      "path": "tools/prompt-builder/prompt.mjs",
+      "mode": "copy",
+      "created": true,
+      "sha256Before": null,
+      "sha256After": "ff74b6a2c308de7121fc073e6a225120e1206518cdcdf6d126e32f0832c4fca2"
+    },
+    {
+      "path": "tools/prompt-builder/proposals.mjs",
+      "mode": "copy",
+      "created": true,
+      "sha256Before": null,
+      "sha256After": "bee5220d7444ad5f213e3cdbfa44ca487cabd21228c12628ff114814b630e164"
+    },
+    {
+      "path": "tools/prompt-builder/publication.mjs",
+      "mode": "copy",
+      "created": true,
+      "sha256Before": null,
+      "sha256After": "7a82cf150f7d616d3bf3f7ecc67a08d66552885e8f2b8f5ff102df68fb01f6cf"
+    },
+    {
+      "path": "tools/prompt-builder/questions.mjs",
+      "mode": "copy",
+      "created": true,
+      "sha256Before": null,
+      "sha256After": "5c68de55491492f1769118e106fad35aca379f5e70aca0d6d9c5783bae8d368e"
+    },
+    {
+      "path": "tools/prompt-builder/readiness.mjs",
+      "mode": "copy",
+      "created": true,
+      "sha256Before": null,
+      "sha256After": "b47a6426ab55db008134087acb965926d5626fd3599bca8be06ac94925e48410"
+    },
+    {
+      "path": "tools/prompt-builder/sanitize.mjs",
+      "mode": "copy",
+      "created": true,
+      "sha256Before": null,
+      "sha256After": "6f6614ab689dcf0e046da2de729fb77757417e87cdcd67b705b7534caa1fc70c"
+    },
+    {
+      "path": "tools/prompt-builder/sensitive.mjs",
+      "mode": "copy",
+      "created": true,
+      "sha256Before": null,
+      "sha256After": "11e960a460bb0bdc3b33d42be4608eaf083eebe706794841e4259c8ee0e53566"
+    },
+    {
+      "path": "tools/prompt-builder/session.mjs",
+      "mode": "copy",
+      "created": true,
+      "sha256Before": null,
+      "sha256After": "7f2c1f9c20b17e1a6a102819d5ab1b96361d70d14e1f354ed28170ce9cfe4b7e"
+    },
+    {
+      "path": "tools/prompt-builder/store-cells.mjs",
+      "mode": "copy",
+      "created": true,
+      "sha256Before": null,
+      "sha256After": "06125955a0f46c7a3ae84fd8ee1c65fdf84dc03ad8f1a8332acc85bc91c7d2d9"
+    },
+    {
+      "path": "tools/prompt-builder/store-read.mjs",
+      "mode": "copy",
+      "created": true,
+      "sha256Before": null,
+      "sha256After": "b271dfa42d19e3ae0b58add7a896feafb4c58b4403c3ff9ba7055234e51b1155"
+    },
+    {
+      "path": "tools/prompt-builder/store.mjs",
+      "mode": "copy",
+      "created": true,
+      "sha256Before": null,
+      "sha256After": "b1cbe216ba8129e49cfececdd1b5fc0ff4a83252f6016e995edf4ae3c9b5411e"
+    },
+    {
+      "path": "tools/prompt-builder/types.mjs",
+      "mode": "copy",
+      "created": true,
+      "sha256Before": null,
+      "sha256After": "92abff5b884f030ebd50e6b8f885f3c3f99dcbc5df05de4ec52dbf3bb426bad9"
+    },
+    {
+      "path": "tools/prompt-builder/validate-parts.mjs",
+      "mode": "copy",
+      "created": true,
+      "sha256Before": null,
+      "sha256After": "c920bc84269be740d2b7bcc75f9bd42fac0a5861538450db42f7b3338f0f9040"
+    },
+    {
+      "path": "tools/prompt-builder/validate.mjs",
+      "mode": "copy",
+      "created": true,
+      "sha256Before": null,
+      "sha256After": "7c17a7b46f22f26e6a0b049edf9898d44f8b4319527c7a0c16c8b56f69c1502d"
+    },
+    {
+      "path": "vault/state/CURRENT-CELL.md",
+      "mode": "generate",
+      "created": true,
+      "sha256Before": null,
+      "sha256After": "d1f26b5795decd6da2f3ccd300cdf5c0b701f50bbdc388a5f7dd5743c0c4145f"
+    },
+    {
+      "path": "vault/state/INDEX.md",
+      "mode": "generate",
+      "created": true,
+      "sha256Before": null,
+      "sha256After": "9075783ac770205167a2b08fe12cce6fae108d70706a6ca9be4728250834a8eb"
+    },
+    {
+      "path": "vault/state/cells/README.md",
+      "mode": "generate",
+      "created": true,
+      "sha256Before": null,
+      "sha256After": "19b28ac06878615bc3419d9264c70b144c319111b8444fd866f64291ecd54b6e"
+    },
+    {
+      "path": "vault/state/log.md",
+      "mode": "generate",
+      "created": true,
+      "sha256Before": null,
+      "sha256After": "08049e158b223c1e8a312fb4bebcbffb4fd0eb8b54671157c093980de81a7bd6"
+    },
+    {
+      "path": "vault/state/operations/README.md",
+      "mode": "generate",
+      "created": true,
+      "sha256Before": null,
+      "sha256After": "589534300e9a2981e9c166b5befe5d2bf7a2152e52f2dcce319726bad1ece05a"
+    },
+    {
+      "path": "vault/state/parking-lot.md",
+      "mode": "generate",
+      "created": true,
+      "sha256Before": null,
+      "sha256After": "3e2e72b8c7cab7a475fd717c017f2bdfa1a6a6b1f7182649220d32c8e439cdef"
+    },
+    {
+      "path": "vault/verification.json",
+      "mode": "generate",
+      "created": true,
+      "sha256Before": null,
+      "sha256After": "554d73b903d469234132c3c9734e1f9829ab99557967f660af05093e40fc83d7"
+    }
+  ],
+  "integrations": [
+    {
+      "kind": "hooks",
+      "status": "skipped",
+      "detail": "article-8 is not installed, so there is no hook to activate"
+    },
+    {
+      "kind": "ci",
+      "status": "proposed",
+      "detail": "no workflow was written: the approval \"ci-workflow\" was not given. With it, Bootstrap creates .github/workflows/cellular-verify.yml (additive, contents: read, SHA-pinned actions, no secret)."
+    },
+    {
+      "kind": "verification",
+      "status": "applied",
+      "detail": "vault/verification.json was generated from the template: this flow discovered no commands, so it holds no check. Final verification FAILS CLOSED until a human approves one."
+    },
+    {
+      "kind": "first-cell",
+      "status": "proposed",
+      "detail": "the first cell was not created: approval \"first-cell\" was not given"
+    }
+  ],
+  "approvals": [],
+  "host": {
+    "languages": [],
+    "buildSystems": [],
+    "ci": [],
+    "hooks": "none"
+  },
+  "limitations": []
+}

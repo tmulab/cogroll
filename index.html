@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Oficina Mecânica — Bancada de teste</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="/src/style.css" />
+    <script type="module" src="/src/main.ts"></script>
+  </head>
+  <body>
+    <main>
+      <header>
+        <h1>Oficina Mecânica</h1>
+        <span>Bancada 7 × 7 / P1</span>
+      </header>
+      <canvas tabindex="0" aria-label="Bancada com rampa e bacia verde. Use as setas para orbitar e + ou − para o zoom."></canvas>
+      <nav aria-label="Controles da bancada">
+        <button id="run" disabled>Executar</button>
+        <button id="reset" disabled>Reiniciar</button>
+        <span>Reprodução 0,5×</span>
+        <span class="hint">Arraste para orbitar · Role para aproximar</span>
+        <button id="frame" disabled>Enquadrar tabuleiro</button>
+      </nav>
+      <footer>
+        <output>Inicializando a bancada…</output>
+        <span id="parameters"></span>
+      </footer>
+      <noscript>Ative o JavaScript para abrir a bancada 3D.</noscript>
+    </main>
+  </body>
+</html>

@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Oficina Mecânica — Editor</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="/src/editor.css" />
+    <script type="module" src="/src/editor-main.ts"></script>
+  </head>
+  <body>
+    <main>
+      <header>
+        <h1>Oficina Mecânica</h1>
+        <span id="objective">Tutorial 0 · Ligue início e chegada com rampas</span>
+      </header>
+      <canvas tabindex="0" aria-label="Tabuleiro do editor 7 por 7. Selecione uma peça no inventário e clique numa célula."></canvas>
+      <nav aria-label="Inventário e comandos">
+        <div id="inventory" role="toolbar" aria-label="Inventário de peças"></div>
+        <div class="commands">
+          <select id="level-select" aria-label="Selecionar nível"></select>
+          <button id="run" disabled>Executar</button>
+          <button id="reset" disabled>Reiniciar</button>
+          <button id="undo" disabled>Desfazer</button>
+          <button id="redo" disabled>Refazer</button>
+          <button id="rotate" disabled>Girar</button>
+          <button id="remove" disabled>Excluir</button>
+          <button id="save">Salvar</button>
+          <button id="export">Exportar</button>
+          <label class="import-label">
+            Importar
+            <input id="import" type="file" accept="application/json" aria-label="Importar nível JSON" />
+          </label>
+          <button id="frame" disabled>Enquadrar tabuleiro</button>
+        </div>
+      </nav>
+      <footer>
+        <output>Carregando editor…</output>
+        <span id="parameters"></span>
+      </footer>
+      <noscript>Ative o JavaScript para abrir o editor 3D.</noscript>
+    </main>
+  </body>
+</html>

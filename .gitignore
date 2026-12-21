@@ -1,0 +1,15 @@
+# cellular-mode:begin (bootstrap)
+# plans, drafts and reports in progress — never the install record itself
+vault/bootstrap/
+# the Prompt Builder's private draft: a half-finished conversation, not a record
+vault/builder/
+# local evidence, specific to one machine and one run
+.cellular/
+# cellular-mode:end (bootstrap)
+
+# Oficina Mecânica — dependências e build locais
+/node_modules/
+/dist/
+
+# Oficina Mecânica — GLBs do TRELLIS.2 (insumo do batch, ~100 MB cada; não publicar bruto)
+assets/pipeline/glb/

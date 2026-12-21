@@ -1,0 +1,71 @@
+{
+  "manifestVersion": "0.1.0",
+  "generatedAt": "2026-12-21",
+  "status": "prepared_not_executed",
+  "pipeline": {
+    "generator": "TRELLIS.2 (single image -> mesh)",
+    "postProcess": "assets/pipeline/blender_to_asset.py (headless, OBRIGATORIO)",
+    "note": "O GLB do TRELLIS.2 e insumo, nunca entrega: dimensoes, root, portas, pives, Orcamento de tris, materiais fixos e thumbnail saem do passo Blender."
+  },
+  "conventions": {
+    "units": "m",
+    "authorUp": "Z-up (Blender)",
+    "runtimeUp": "Y-up (glTF)",
+    "gridCell": 0.2,
+    "heightStep": 0.05,
+    "ballRadius": 0.02,
+    "channelInnerWidth": 0.056,
+    "progressionAxis": "+X",
+    "root": "asset_<id> na base do proprio pivo de posicionamento, centro da celula ancora",
+    "ports": "marcadores sem mesh (EMPTY), coordenadas locais; direcao canonica +X exceto curved_track (W->S)",
+    "budgetTris": { "simple": [500, 4000], "mechanism": [3000, 12000] }
+  },
+  "machines": {
+    "order": ["amd-r9700", "colab"],
+    "excluded": {
+      "gpu-casa": "OCUPADA pelo LLM Qwen 4 (decisao de Hudson, 21/12/2026) - fora do lote",
+      "notebook-4070": "LIVRE/pronta (parada = estado normal; liga sob demanda por modos-4070\\). TripoSR e rascunho (26-45 s, qualidade de esboco) - alternativa de rascunho 3D, nao substitui o Colab agora"
+    },
+    "amd-r9700": {
+      "tool": "TRELLIS.2 nativo no ComfyUI (~/ComfyUI) + Blender 4.5 LTS sem tela (~/blender)",
+      "measured": "~97 s/objeto, 1,5 mi de triangulos, 18,5 GB de pico (AMD-SERVER.md §4)",
+      "preset": "structure 32 - upsample 1024 - 8 passos - remesh 768 - decimate 1500000 - textura/UV/normal 4096 - AO 2048 - pad_factor 1.0",
+      "limits": "structure 64 = OOM no RemeshMesh; upsample 2048 = ~2 h (nao compensa); EEVEE derruba o processo (usar Cycles CPU)",
+      "maintenance": "21/12/2026 das 05h as 16h (Brasilia): nada rodando nesse periodo",
+      "credit": "~2 a 4 creditos/min; saldo ~59.920 trate como unico; runtime_minutes do start e a trava",
+      "stop": "toda sessao termina com stop CONFERIDO (VERIFIED stopped)"
+    },
+    "colab": {
+      "tool": "notebook tmulab-edtech-nll/docs/colab/flux3-trellis2.ipynb (ComfyUI reinstalado a cada sessao ~3 min)",
+      "measured": "L4: preset padrao 120 s / 17,6 GB; preset maximo (2048/64) 150 s / 15,4 GB",
+      "cost": "~2,7 unidades/h na L4; fechar a aba NAO desliga",
+      "stop": "colab stop -s <nome> e conferir Active assignments: 0 em colab usage"
+    }
+  },
+  "inputs": {
+    "dir": "assets/pipeline/inputs/",
+    "styleReference": "references/arte_referencia_principal.png",
+    "style": "bancada madeira/azul-marinho, metal escovado, acrilico transparente, detalhes laranja, porcas/parafusos prateados; peca unica isolada, vista tres-quartos, fundo neutro claro",
+    "knownLimit": "gravuras finas (entalhes) nao viram relevo na malha (COLAB-SERVER.md §4)"
+  },
+  "outputs": {
+    "glb": "public/assets/glb/<id>.glb",
+    "thumbnail": "public/assets/thumbnails/<id>.png",
+    "metadata": "assets/metadata/<id>.json"
+  },
+  "thumbnails": { "aspect": "1:1", "resolution": 512, "source": "render do MESMO modelo exportado (docs/03)" },
+  "assets": [
+    { "id": "grid_board", "kind": "environment", "description": "Base do tabuleiro: celulas de madeira com furo/soquete metalico, moldura navy e pes.", "inputImage": "inputs/grid_board.png", "preset": "padrao", "budget": "simple", "materials": ["mat_wood", "mat_navy_metal", "mat_brushed_aluminum"], "movingNodes": [], "ports": [], "markers": {}, "destGlb": "public/assets/glb/grid_board.glb", "notes": "grelha gerada por instancia; nao e peca colocavel" },
+    { "id": "marble", "kind": "dynamic_body", "description": "Esfera perfeita laranja, sem costura visual, diametro 40 mm.", "inputImage": "inputs/marble.png", "preset": "padrao", "budget": "simple", "materials": ["mat_ball"], "movingNodes": [], "ports": [], "markers": {}, "destGlb": "public/assets/glb/marble.glb", "notes": "colisor esférico e massa independentes; material variavel por instancia" },
+    { "id": "ball_start", "kind": "fixed_or_placeable", "description": "Torre navy com berco/guia em metal escovado e portao de liberacao laranja.", "inputImage": "inputs/ball_start.png", "preset": "padrao", "budget": "mechanism", "materials": ["mat_navy_metal", "mat_brushed_aluminum", "mat_orange"], "movingNodes": ["mov_release_gate"], "ports": [{ "name": "port_out_e", "kind": "out", "localCenterline": [0.1, 0.05, 0], "direction": [1, 0, 0] }], "markers": { "spawn_ball": [0, 0.08, 0] }, "destGlb": "public/assets/glb/ball_start.glb", "notes": "bola solta por gravidade apos RUN, sem teleporte" },
+    { "id": "straight_track", "kind": "placeable", "description": "Canaleta reta em U, metal escovado, sobre dois suportes navy com abracadeiras laranja.", "inputImage": "inputs/straight_track.png", "preset": "padrao", "budget": "simple", "materials": ["mat_brushed_aluminum", "mat_navy_metal", "mat_orange"], "movingNodes": [], "ports": [{ "name": "port_in_w", "kind": "in", "localCenterline": [-0.1, 0.05, 0], "direction": [-1, 0, 0] }, { "name": "port_out_e", "kind": "out", "localCenterline": [0.1, 0.05, 0], "direction": [1, 0, 0] }], "markers": {}, "destGlb": "public/assets/glb/straight_track.glb", "notes": "extremidades alinhadas em celulas adjacentes; altura por suportes" },
+    { "id": "slope_track", "kind": "placeable", "description": "Canaleta inclinada em U com pernas navy de alturas diferentes e abracadeiras laranja.", "inputImage": "inputs/slope_track.png", "preset": "padrao", "budget": "simple", "materials": ["mat_brushed_aluminum", "mat_navy_metal", "mat_orange"], "movingNodes": [], "ports": [{ "name": "port_in_w", "kind": "in", "localCenterline": [-0.1, 0.1, 0], "direction": [-1, 0, 0] }, { "name": "port_out_e", "kind": "out", "localCenterline": [0.1, 0.05, 0], "direction": [1, 0, 0] }], "markers": {}, "destGlb": "public/assets/glb/slope_track.glb", "notes": "variante explicita por dropHeightSteps (1-3); tangencia/folga junto as portas" },
+    { "id": "curved_track", "kind": "placeable", "description": "Curva U de 90 graus em metal escovado com suportes navy e abracadeiras laranja.", "inputImage": "inputs/curved_track.png", "preset": "padrao", "budget": "simple", "materials": ["mat_brushed_aluminum", "mat_navy_metal", "mat_orange"], "movingNodes": [], "ports": [{ "name": "port_in_w", "kind": "in", "localCenterline": [-0.1, 0.05, 0], "direction": [-1, 0, 0] }, { "name": "port_out_s", "kind": "out", "localCenterline": [0, 0.05, 0.1], "direction": [0, 0, 1] }], "markers": {}, "destGlb": "public/assets/glb/curved_track.glb", "notes": "canonical West->South; rotacoes dao as outras orientacoes; evitar aresta concava que prenda a esfera" },
+    { "id": "bridge", "kind": "placeable", "description": "Canaleta elevada em duas celulas sobre duas bases navy com trave.", "inputImage": "inputs/bridge.png", "preset": "padrao", "budget": "simple", "materials": ["mat_brushed_aluminum", "mat_navy_metal", "mat_orange"], "movingNodes": [], "ports": [{ "name": "port_in_w", "kind": "in", "localCenterline": [-0.1, 0.05, 0], "direction": [-1, 0, 0] }, { "name": "port_out_e", "kind": "out", "localCenterline": [0.3, 0.05, 0], "direction": [1, 0, 0] }], "markers": {}, "destGlb": "public/assets/glb/bridge.glb", "notes": "footprint 2 celulas; folga inferior consultada separadamente (empilhamento desabilitado)" },
+    { "id": "transparent_tube", "kind": "placeable", "description": "Tubo de acrilico transparente reto com abracadeiras laranja nas extremidades.", "inputImage": "inputs/transparent_tube.png", "preset": "padrao", "budget": "simple", "materials": ["mat_acrylic", "mat_orange", "mat_brushed_aluminum"], "movingNodes": [], "ports": [{ "name": "port_in_w", "kind": "in", "localCenterline": [-0.1, 0.05, 0], "direction": [-1, 0, 0] }, { "name": "port_out_e", "kind": "out", "localCenterline": [0.1, 0.05, 0], "direction": [1, 0, 0] }], "markers": {}, "destGlb": "public/assets/glb/transparent_tube.glb", "notes": "interior visivel; diametro interno >= 0,056 m; colisor em cascas segmentadas, nunca cilindro solido" },
+    { "id": "spring_launcher", "kind": "placeable", "description": "Lancador de mola: estrutura laranja, berco/guia em metal escovado, mola de aco visível e trava.", "inputImage": "inputs/spring_launcher.png", "preset": "padrao", "budget": "mechanism", "materials": ["mat_orange", "mat_brushed_aluminum", "mat_navy_metal"], "movingNodes": ["mov_plate", "mov_latch", "mov_spring_visual"], "ports": [{ "name": "port_in_w", "kind": "in", "localCenterline": [-0.1, 0.05, 0], "direction": [-1, 0, 0] }], "markers": { "release_center_nominal": [0.05, 0.09, 0], "axis_hinge": [0, 0.025, 0] }, "destGlb": "public/assets/glb/spring_launcher.glb", "notes": "bola entra pelo porto, repousa, recebe impulso e sai livre; energia eta=0,75 documentada separadamente" },
+    { "id": "funnel", "kind": "fixed_or_placeable", "description": "Funil de acrilico transparente com boca ampla sobre torre navy e curva de saida.", "inputImage": "inputs/funnel.png", "preset": "padrao", "budget": "mechanism", "materials": ["mat_acrylic", "mat_navy_metal", "mat_orange", "mat_brushed_aluminum"], "movingNodes": [], "ports": [{ "name": "port_out_e", "kind": "out", "localCenterline": [0.1, 0.05, 0], "direction": [1, 0, 0] }], "markers": { "receiver_center_nominal": [0, 0.18, 0] }, "destGlb": "public/assets/glb/funnel.glb", "notes": "boca nominal 0,16 m; saida fisicamente mais baixa e conectada; escoamento continuo" },
+    { "id": "fan", "kind": "placeable", "description": "Soprador lateral: carcaça navy cilíndrica com grade, rotor visível e bocal laranja orientável.", "inputImage": "inputs/fan.png", "preset": "padrao", "budget": "mechanism", "materials": ["mat_navy_metal", "mat_orange", "mat_brushed_aluminum"], "movingNodes": ["mov_rotor", "mov_nozzle"], "ports": [], "markers": { "nozzle_origin": [0.04, 0.05, 0] }, "destGlb": "public/assets/glb/fan.glb", "notes": "montado ao lado do percurso; zona de ar (0,4 m / raio 0,07 m) independente de colisor" },
+    { "id": "goal", "kind": "fixed_or_placeable", "description": "Recipiente de chegada: bacia aberta verde sobre base navy com parafusos prateados.", "inputImage": "inputs/goal.png", "preset": "padrao", "budget": "simple", "materials": ["mat_goal", "mat_navy_metal", "mat_brushed_aluminum"], "movingNodes": [], "ports": [{ "name": "port_in_w", "kind": "in", "localCenterline": [-0.1, 0.05, 0], "direction": [-1, 0, 0] }], "markers": { "sensor_goal": [0, 0.035, 0] }, "destGlb": "public/assets/glb/goal.glb", "notes": "captura fisica + detector de permanencia (0,5 s e < 0,1 m/s); sensor nao aplica forca" }
+  ]
+}

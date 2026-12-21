@@ -1,0 +1,29 @@
+{
+  "name": "oficina-mecanica",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "engines": {
+    "node": "24.x"
+  },
+  "packageManager": "npm@11.21.3",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1 --strictPort",
+    "build": "vite build",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test tests/unit/kit.test.ts tests/unit/editor.test.ts tests/unit/wind.test.ts tests/unit/persistence.test.ts tests/physics/gravity.test.ts tests/physics/bench.test.ts tests/physics/scene.test.ts tests/physics/challenge1.test.ts tests/physics/wind.test.ts",
+    "test:browser": "node tests/e2e/bootstrap.ts && node tests/e2e/editor.ts"
+  },
+  "dependencies": {
+    "@dimforge/rapier3d-compat": "0.21.0",
+    "three": "0.187.0"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.5",
+    "@types/three": "0.187.0",
+    "ajv": "8.20.0",
+    "playwright": "1.66.0",
+    "typescript": "7.1.2",
+    "vite": "8.4.5"
+  }
+}

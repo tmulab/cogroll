@@ -1,0 +1,67 @@
+{
+  "round": "rodada-2-paralela",
+  "tipo": "paralela",
+  "inicio": "2026-12-21T17:30:13.060Z",
+  "fim": "2026-12-21T17:30:16.818Z",
+  "servidor": "gpu:8310",
+  "modelo": "Qwen4-35B-A3B",
+  "vram_antes": {
+    "gpu": [
+      {
+        "indice": 0,
+        "usada_mb": 11689,
+        "total_mb": 16311,
+        "util_pct": 53,
+        "watts": 33.77
+      },
+      {
+        "indice": 1,
+        "usada_mb": 12131,
+        "total_mb": 16311,
+        "util_pct": 48,
+        "watts": 32.12
+      }
+    ]
+  },
+  "vram_depois": {
+    "gpu": [
+      {
+        "indice": 0,
+        "usada_mb": 11371,
+        "total_mb": 16311,
+        "util_pct": 45,
+        "watts": 43.66
+      },
+      {
+        "indice": 1,
+        "usada_mb": 11725,
+        "total_mb": 16311,
+        "util_pct": 55,
+        "watts": 46.02
+      }
+    ]
+  },
+  "cargas": [
+    {
+      "sessao": "carga-1",
+      "ok": true,
+      "modelo": "Qwen4-35B-A3B",
+      "tokens_out": 100,
+      "ttft_ms": 1883,
+      "tempo_total_ms": 1882,
+      "tok_s": 53.1,
+      "texto_preview": "Em inferência de LLMs, texto é processado em **tokens** (fra"
+    },
+    {
+      "sessao": "carga-2",
+      "ok": true,
+      "modelo": "Qwen4-35B-A3B",
+      "tokens_out": 100,
+      "ttft_ms": 3154,
+      "tempo_total_ms": 3154,
+      "tok_s": 31.7,
+      "texto_preview": "## Métricas Fundamentais em Inferência de LLMs\n\n### Throughp"
+    }
+  ],
+  "observacao": "Duas cargas IDÊNTICAS e simultâneas no modelo carregado; ttft/tok_s medidos no cliente via SSE."
+}

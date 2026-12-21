@@ -1,0 +1,92 @@
+// Helpers de DOM do editor (pt-BR): controles, inventário, mensagens temporárias e aria-pressed.
+import { CATALOG, PLACEABLE_IDS } from '../domain/catalog.ts';
+
+export type EditorMode = 'editing' | 'running' | 'paused' | 'solved' | 'failed';
+
+export const EDITOR_STATUS: Record<EditorMode, string> = {
+  editing: 'Modo edição — monte o percurso',
+  running: 'Bola em movimento',
+  paused: 'Simulação pausada',
+  solved: 'Bola capturada na chegada',
+  failed: 'Sem captura — ajuste e tente de novo',
+};
+
+export function queryEditorElements() {
+  return {
+    canvas: document.querySelector<HTMLCanvasElement>('canvas')!,
+    output: document.querySelector('output')!,
+    parameters: document.querySelector<HTMLElement>('#parameters')!,
+    run: document.querySelector<HTMLButtonElement>('#run')!,
+    reset: document.querySelector<HTMLButtonElement>('#reset')!,
+    undo: document.querySelector<HTMLButtonElement>('#undo')!,
+    redo: document.querySelector<HTMLButtonElement>('#redo')!,
+    rotate: document.querySelector<HTMLButtonElement>('#rotate')!,
+    remove: document.querySelector<HTMLButtonElement>('#remove')!,
+    frame: document.querySelector<HTMLButtonElement>('#frame')!,
+    inventory: document.querySelector<HTMLDivElement>('#inventory')!,
+    objective: document.querySelector<HTMLElement>('#objective')!,
+    save: document.querySelector<HTMLButtonElement>('#save')!,
+    export: document.querySelector<HTMLButtonElement>('#export')!,
+    import: document.querySelector<HTMLInputElement>('#import')!,
+    levelSelect: document.querySelector<HTMLSelectElement>('#level-select')!,
+  };
+}
+
+export function buildInventory(container: HTMLDivElement, onSelect: (assetId: string) => void) {
+  for (const assetId of PLACEABLE_IDS) {
+    const button = document.createElement('button');
+    button.className = 'inv-item';
+    button.dataset.asset = assetId;
+    button.setAttribute('aria-pressed', 'false');
+    button.innerHTML = `<span>${CATALOG[assetId].label}</span><span class="count"></span>`;
+    button.addEventListener('click', () => onSelect(assetId));
+    container.appendChild(button);
+  }
+}
+
+export function buildLevelSelect(select: HTMLSelectElement, levels: Array<{ id: string; title: string }>, onChange: (id: string) => void) {
+  for (const level of levels) {
+    const option = document.createElement('option');
+    option.value = level.id;
+    option.textContent = level.title;
+    select.appendChild(option);
+  }
+  select.addEventListener('change', () => onChange(select.value));
+}
+
+export function updateInventory(
+  container: HTMLDivElement,
+  mode: EditorMode,
+  selectedAsset: string | null,
+  available: (assetId: string) => number,
+) {
+  for (const assetId of PLACEABLE_IDS) {
+    const remaining = available(assetId);
+    const item = container.querySelector<HTMLButtonElement>(`[data-asset="${assetId}"]`);
+    if (!item) continue;
+    const active = selectedAsset === assetId;
+    item.disabled = mode !== 'editing' || remaining <= 0;
+    item.classList.toggle('selected', active);
+    item.setAttribute('aria-pressed', String(active));
+    const count = item.querySelector('.count');
+    if (count) count.textContent = `${remaining} restante${remaining === 1 ? '' : 's'}`;
+  }
+}
+
+export function createStatusFlash(output: HTMLOutputElement, getMode: () => EditorMode) {
+  let timer = 0;
+  return {
+    set(text: string) {
+      if (timer) { clearTimeout(timer); timer = 0; }
+      output.textContent = text;
+    },
+    flash(text: string, ms = 1800) {
+      if (timer) clearTimeout(timer);
+      output.textContent = text;
+      timer = window.setTimeout(() => {
+        timer = 0;
+        output.textContent = EDITOR_STATUS[getMode()];
+      }, ms);
+    },
+  };
+}

@@ -1,0 +1,82 @@
+{
+  "schemaVersion": "0.1.0",
+  "id": "level_001",
+  "title": "O salto da mola",
+  "status": "draft_unvalidated",
+  "objective": "Faça a bolinha cruzar a célula vazia e chegar ao recipiente, usando as rampas e o lançador.",
+  "board": {
+    "cols": 7,
+    "rows": 7,
+    "tileSize": 0.2,
+    "heightStep": 0.05
+  },
+  "ball": {
+    "radius": 0.02,
+    "mass": 0.003
+  },
+  "fixedPieces": [
+    {
+      "id": "start",
+      "assetId": "ball_start",
+      "cell": {
+        "c": 0,
+        "r": 3
+      },
+      "anchorHeightSteps": 5,
+      "yawQuarterTurns": 0,
+      "params": {}
+    },
+    {
+      "id": "receiver",
+      "assetId": "funnel",
+      "cell": {
+        "c": 5,
+        "r": 3
+      },
+      "anchorHeightSteps": 0,
+      "yawQuarterTurns": 0,
+      "params": {}
+    },
+    {
+      "id": "destination",
+      "assetId": "goal",
+      "cell": {
+        "c": 6,
+        "r": 3
+      },
+      "anchorHeightSteps": 0,
+      "yawQuarterTurns": 0,
+      "params": {}
+    }
+  ],
+  "inventory": [
+    {
+      "assetId": "slope_track",
+      "quantity": 2
+    },
+    {
+      "assetId": "spring_launcher",
+      "quantity": 1
+    }
+  ],
+  "rules": {
+    "maxAnchorHeightSteps": 6,
+    "allowRotation": true,
+    "allowStacking": false,
+    "parameterLocks": {
+      "slope_track": {
+        "dropHeightSteps": 1
+      },
+      "spring_launcher": {
+        "springK": 20,
+        "angleDeg": 30
+      }
+    },
+    "simulationLimitSeconds": 30
+  },
+  "goal": {
+    "pieceId": "destination",
+    "dwellSeconds": 0.5,
+    "maxSpeed": 0.1
+  }
+}

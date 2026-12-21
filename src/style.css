@@ -1,0 +1,78 @@
+/* Hallmark · shape: app screen · genre: playful · theme: formwork (1/3, seed technical-prototype-brazilian-engineering-fc53·3616c22d·2026-12-21·r0)
+ * nav: static shell · signature: maple bench in WebGL · states: loading, ready, error
+ * axes: mid/display-condensed/warm · posture: workbench · contrast: pass · v2.0.0 */
+/* P1: preserva a bancada e acrescenta controles de simulação e câmera. */
+@import './tokens.css';
+
+html, body { overflow-x: clip; }
+body { margin: 0; font: 1rem/1.5 var(--type); background: var(--paper); color: var(--ink); }
+main {
+  display: grid;
+  grid-template-rows: auto minmax(16rem, 1fr) auto auto;
+  grid-template-columns: minmax(0, 1fr);
+  width: min(90%, 80rem);
+  height: 100dvh;
+  margin: auto;
+}
+header, footer {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.5rem 2rem;
+  padding-block: 1.25rem;
+  font-size: 0.94rem;
+  font-variant-numeric: tabular-nums;
+}
+header { border-bottom: 1px solid var(--line); }
+footer { border-top: 1px solid var(--line); }
+h1 {
+  margin: 0;
+  min-width: 0;
+  overflow-wrap: break-word;
+  font-size: 1.5rem;
+  border-left: 0.4rem solid var(--signal);
+  padding-left: 0.75rem;
+}
+canvas {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  filter: drop-shadow(0 1rem 0.8rem var(--shade));
+  cursor: grab;
+}
+canvas:active { cursor: grabbing; }
+nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.65rem;
+  padding-block: 1.25rem;
+  font-size: 0.9rem;
+}
+button {
+  font: inherit;
+  font-weight: 600;
+  color: var(--ink);
+  background: transparent;
+  border: 1px solid var(--line);
+  border-radius: 0.35rem;
+  min-height: 2.75rem;
+  padding-inline: 1.1rem;
+  cursor: pointer;
+}
+#run { background: var(--ink); color: var(--paper); border-color: var(--ink); min-width: 7rem; }
+button:hover:enabled { box-shadow: inset 0 -3px var(--signal); }
+button:disabled { opacity: 0.55; cursor: default; }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+.hint { margin-left: auto; }
+output { font-weight: 600; }
+@media (max-width: 62rem) {
+  .hint { display: none; }
+  #frame { margin-left: auto; }
+}
+@media (max-width: 40rem) {
+  nav, header, footer { gap: 0.5rem; padding-block: 0.7rem; }
+  #frame { margin: 0; }
+  button { padding-inline: 0.75rem; }
+}
