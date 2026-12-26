@@ -1,0 +1,29 @@
+{
+  "id": "fan",
+  "glb": "public/assets/glb/fan.glb",
+  "thumbnail": "public/assets/thumbnails/fan.png",
+  "footprint_m": [
+    0.2,
+    0.12,
+    0.2
+  ],
+  "ports": [],
+  "markers": {
+    "nozzle_origin": [
+      0.04,
+      0.05,
+      0
+    ]
+  },
+  "movingNodes": [
+    "mov_rotor",
+    "mov_nozzle"
+  ],
+  "materials": [
+    "mat_navy_metal",
+    "mat_orange",
+    "mat_brushed_aluminum"
+  ],
+  "budget": "mechanism",
+  "up": "Z-up autoramento -> Y-up runtime (export_yup)"
+}

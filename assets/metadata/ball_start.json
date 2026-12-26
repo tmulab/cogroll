@@ -1,0 +1,43 @@
+{
+  "id": "ball_start",
+  "glb": "public/assets/glb\\ball_start.glb",
+  "thumbnail": "public/assets/thumbnails/ball_start.png",
+  "footprint_m": [
+    0.2,
+    0.16,
+    0.2
+  ],
+  "ports": [
+    {
+      "name": "port_out_e",
+      "kind": "out",
+      "localCenterline": [
+        0.1,
+        0.05,
+        0
+      ],
+      "direction": [
+        1,
+        0,
+        0
+      ]
+    }
+  ],
+  "markers": {
+    "spawn_ball": [
+      0,
+      0.08,
+      0
+    ]
+  },
+  "movingNodes": [
+    "mov_release_gate"
+  ],
+  "materials": [
+    "mat_navy_metal",
+    "mat_brushed_aluminum",
+    "mat_orange"
+  ],
+  "budget": "mechanism",
+  "up": "Z-up autoramento -> Y-up runtime (export_yup)"
+}

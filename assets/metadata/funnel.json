@@ -1,0 +1,42 @@
+{
+  "id": "funnel",
+  "glb": "public/assets/glb\\funnel.glb",
+  "thumbnail": "public/assets/thumbnails/funnel.png",
+  "footprint_m": [
+    0.2,
+    0.24,
+    0.2
+  ],
+  "ports": [
+    {
+      "name": "port_out_e",
+      "kind": "out",
+      "localCenterline": [
+        0.1,
+        0.05,
+        0
+      ],
+      "direction": [
+        1,
+        0,
+        0
+      ]
+    }
+  ],
+  "markers": {
+    "receiver_center_nominal": [
+      0,
+      0.18,
+      0
+    ]
+  },
+  "movingNodes": [],
+  "materials": [
+    "mat_acrylic",
+    "mat_navy_metal",
+    "mat_orange",
+    "mat_brushed_aluminum"
+  ],
+  "budget": "mechanism",
+  "up": "Z-up autoramento -> Y-up runtime (export_yup)"
+}

@@ -1,5 +1,6 @@
 // Helpers de DOM do editor (pt-BR): controles, inventário, mensagens temporárias e aria-pressed.
 import { CATALOG, PLACEABLE_IDS } from '../domain/catalog.ts';
+import type { UserPreferences } from './preferences.ts';
 
 export type EditorMode = 'editing' | 'running' | 'paused' | 'solved' | 'failed';
 
@@ -29,7 +30,21 @@ export function queryEditorElements() {
     export: document.querySelector<HTMLButtonElement>('#export')!,
     import: document.querySelector<HTMLInputElement>('#import')!,
     levelSelect: document.querySelector<HTMLSelectElement>('#level-select')!,
+    cameraSelect: document.querySelector<HTMLSelectElement>('#camera-select')!,
+    toggleSound: document.querySelector<HTMLButtonElement>('#toggle-sound')!,
+    toggleMotion: document.querySelector<HTMLButtonElement>('#toggle-motion')!,
   };
+}
+
+export function updatePreferenceButtons(
+  el: ReturnType<typeof queryEditorElements>,
+  prefs: UserPreferences,
+) {
+  el.cameraSelect.value = prefs.cameraPreset;
+  el.toggleSound.setAttribute('aria-pressed', String(prefs.sound));
+  el.toggleSound.textContent = prefs.sound ? 'Som: ligado' : 'Som: desligado';
+  el.toggleMotion.setAttribute('aria-pressed', String(prefs.reducedMotion));
+  el.toggleMotion.textContent = prefs.reducedMotion ? 'Movimento: reduzido' : 'Movimento: normal';
 }
 
 export function buildInventory(container: HTMLDivElement, onSelect: (assetId: string) => void) {
@@ -38,7 +53,7 @@ export function buildInventory(container: HTMLDivElement, onSelect: (assetId: st
     button.className = 'inv-item';
     button.dataset.asset = assetId;
     button.setAttribute('aria-pressed', 'false');
-    button.innerHTML = `<span>${CATALOG[assetId].label}</span><span class="count"></span>`;
+    button.innerHTML = `<img class="inv-thumb" src="/assets/thumbnails/${assetId}.png" alt="" width="44" height="44" /><span>${CATALOG[assetId].label}</span><span class="count"></span>`;
     button.addEventListener('click', () => onSelect(assetId));
     container.appendChild(button);
   }

@@ -1,0 +1,18 @@
+{
+  "id": "marble",
+  "glb": "public/assets/glb\\marble.glb",
+  "thumbnail": "public/assets/thumbnails/marble.png",
+  "footprint_m": [
+    0.04,
+    0.04,
+    0.04
+  ],
+  "ports": [],
+  "markers": {},
+  "movingNodes": [],
+  "materials": [
+    "mat_ball"
+  ],
+  "budget": "simple",
+  "up": "Z-up autoramento -> Y-up runtime (export_yup)"
+}

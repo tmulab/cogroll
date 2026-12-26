@@ -14,19 +14,13 @@ export const CHALLENGE_SPRING_K = 20;
 export const CHALLENGE_ANGLE_DEG = 30;
 export const CHALLENGE_COMPRESSION = 0.025;
 
-// Perdas efetivas do modelo energético (docs/04 §4). CALIBRAÇÃO P6-funil: eta ajustado
-// iterativamente (0,75→0,22→0,38→0,55) para que a transferência de energia placa→bola produza
-// v0≈2,5-3,0 m/s, necessário para que a trajetória parabólica com ângulos 32-35° intercepte
-// a boca do funil (x=1,10, y≈0,18). A eficiência de transferência real do contato placa→bola
-// é baixa porque a placa (0,006 kg) é 2x mais massiva que a bola (0,003 kg): a maior parte da
-// energia fica na placa, não na bola. eta agora representa essa eficiência real medida.
-export const SPRING_ETA = 0.55;
+// Perdas efetivas do modelo energético (docs/04 §4). Com PLATE_MASS = 0,001 kg e massa da
+// bola = 0,003 kg, a fração teórica m_bola / (m_bola + m_placa) = 0,75 = SPRING_ETA.
+export const SPRING_ETA = 0.75;
 
-// Massa da placa da mola (kg). CALIBRAÇÃO P6-funil: reduzida de 0,009 para 0,006 (2x a
-// massa da bola) para minimizar inércia parasita na aceleração: quanto mais massiva a
-// placa, mais energia ela retém e menos transfere à bola. 2:1 é o compromisso entre
-// transferência eficiente e estabilidade da força elástica (docs/04 §4).
-export const PLATE_MASS = 0.006;
+// Massa da placa da mola (kg). Com 0,001 kg (1/3 da massa da bola), a placa transfere
+// ~75% da energia elástica U = 1/2 kx² para a bola via contato físico na junta prismática.
+export const PLATE_MASS = 0.001;
 
 // Curso máximo da placa (m). Limitado pela compressão máxima da interface.
 export const PLATE_TRAVEL = 0.04;
@@ -60,19 +54,16 @@ export function springParams(piece: { params: Record<string, unknown> }, locks?:
 }
 
 /**
- * Condição de captura da esfera no berço da mola: dentro do berço nivelado (x local
- * ≥ -0,05), pouco abaixo da linha de centro nominal, e já freada pelo atrito do berço
- * (estabilização antes da liberação; docs/04 §4). O lançamento só acontece uma vez por
- * execução. CALIBRAÇÃO P6: janela ampliada de [0.05, 0.09] para [0.02, 0.08].
+ * Condição de captura da esfera no assento do berço da mola: janela invariante ao yaw
+ * centrada no assento (`seat`) com a esfera já freada pela trava frontal (docs/04 §4).
  */
 export function inSpringCradle(
   position: { x: number; y: number; z: number },
-  spring: { x: number; y: number; z: number },
+  seat: { x: number; y: number; z: number },
   speed: number,
 ): boolean {
-  return position.x >= spring.x + 0.02 && position.x <= spring.x + 0.08
-    && Math.abs(position.z - spring.z) <= 0.03
-    && position.y >= spring.y - 0.01
-    && position.y <= spring.y + 0.01
-    && speed < 1.5;
+  return Math.abs(position.x - seat.x) <= 0.025
+    && Math.abs(position.z - seat.z) <= 0.025
+    && Math.abs(position.y - seat.y) <= 0.025
+    && speed < 0.25;
 }

@@ -43,17 +43,16 @@ export type ChallengePieceSpec = {
   params?: Record<string, unknown>;
 };
 
-// Solução de referência (QA; replica a fixture de níveis/level_001_fixture_draft.json).
-// CALIBRAÇÃO P6-funil: berço movido para célula 2 (x=0.42) para que a bola alcance a janela de captura.
-// Ângulo ajustado de 30° para 32° para que a trajetória parabólica intercepte a boca do funil (x=1.10, y≈0.18).
-// Medição: velocidade de entrada no berço = 1.33 m/s; lançamento no tick 96; captura no funil.
+// Solução de referência (QA; replica exatamente levels/level_001_fixture_draft.json).
+// Com junta prismática, resetForces e saída +X desobstruída no funil (P6-calibracao-funil),
+// a bola é capturada no assento de (3,3), lançada sobre a célula 4 vazia e capturada no goal.
 export const challenge1Solution: ChallengePieceSpec[] = [
   { assetId: 'slope_track', cell: { c: 1, r: 3 }, anchorHeightSteps: 4, yawQuarterTurns: 0, params: { dropHeightSteps: 1 } },
+  { assetId: 'slope_track', cell: { c: 2, r: 3 }, anchorHeightSteps: 3, yawQuarterTurns: 0, params: { dropHeightSteps: 1 } },
   {
-    assetId: 'spring_launcher', cell: { c: 2, r: 3 }, anchorHeightSteps: 3, yawQuarterTurns: 0,
-    params: { springK: 20, compression: 0.025, angleDeg: 32 },
+    assetId: 'spring_launcher', cell: { c: 3, r: 3 }, anchorHeightSteps: 3, yawQuarterTurns: 0,
+    params: { springK: 20, compression: 0.025, angleDeg: 30 },
   },
-  { assetId: 'slope_track', cell: { c: 3, r: 3 }, anchorHeightSteps: 2, yawQuarterTurns: 0, params: {} },
 ];
 
 // Composições que falham sem "ajuda" (matriz L-02/L-03): vão, compressão mínima e mola girada.

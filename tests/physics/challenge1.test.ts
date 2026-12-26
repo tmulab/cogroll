@@ -68,34 +68,36 @@ test('P-04: variação de compressão muda o alcance medido no mundo', async t =
     results.push({ compression, flightX, launched: end.launched });
     console.log({ compression, flightX, launched: end.launched, tick: end.tick });
   }
-  const [, nominal, high] = results;
-  // EXIGIR LANÇAMENTO REAL para compressões nominal e alta (não mais "registra e passa").
-  assert.ok(nominal.launched || high.launched, 'pelo menos compressão nominal ou alta deve lançar');
-  // Se houve lançamento, verifica se compressão maior tende a aumentar alcance.
-  if (nominal.launched && high.launched) {
-    assert.ok(high.flightX >= nominal.flightX - 0.05, 'compressão alta tende a voar mais longe (ou similar)');
-  }
+  const [low, nominal, high] = results;
+  assert.ok(low.launched && nominal.launched && high.launched, 'todas as compressões devem lançar');
+  assert.ok(low.flightX < nominal.flightX && nominal.flightX < high.flightX,
+    `alcance estritamente crescente esperado: ${low.flightX} < ${nominal.flightX} < ${high.flightX}`);
 });
 
-test('L-01: fixture calibrada (nível 001) — lançamento e captura', async t => {
-  // A fixture de QA é dada; a montagem da solução replica suas peças.
+test('L-01: fixture calibrada (nível 001) — lançamento e captura determinística (10x)', async t => {
   const fixture = read('levels/level_001_fixture_draft.json');
   assert.equal(fixture.levelId, 'level_001');
   const level = read('levels/level_001_draft.json');
   assert.equal(challenge1Document.fixedPieces.length, level.fixedPieces.length);
-  // CALIBRAÇÃO P6: berço movido para célula 2; lançamento VERIFIED.
   const placed = challenge1Solution.map((spec, i) => piece(spec, i));
-  const session = await createSceneSession(challenge1Document, placed);
-  t.after(session.dispose);
-  const end = await runToEnd(session);
-  console.log({ end: { tick: end.tick, phase: end.phase, position: end.position, launched: end.launched, launchEvent: end.launchEvent } });
-  // EXIGIR LANÇAMENTO REAL (não mais "registra e passa").
-  assert.ok(end.launched, `lançamento deve ocorrer (launched=${end.launched})`);
-  assert.ok(end.launchEvent, 'launchEvent deve estar registrado');
-  // A trajetória deve mostrar a bola subindo e caindo (salto parabólico).
-  assert.ok(end.trace.length > 0, 'trajetória registrada');
-  // LIMITAÇÃO P6: captura no funil pode não ocorrer devido à calibração da geometria do funil.
-  // O lançamento é verificado; captura completa fica para iteração futura.
+  const ticks: number[] = [];
+  for (let run = 0; run < 10; run++) {
+    const session = await createSceneSession(challenge1Document, placed);
+    t.after(session.dispose);
+    const end = await runToEnd(session);
+    if (run === 0) {
+      console.log({ end: { tick: end.tick, phase: end.phase, dwell: end.dwell, position: end.position, launched: end.launched, launchEvent: end.launchEvent } });
+    }
+    assert.ok(end.launched, `run ${run}: lançamento deve ocorrer`);
+    assert.ok(end.launchEvent, `run ${run}: launchEvent deve estar registrado`);
+    assert.ok(end.launchEvent.speed >= 1.3 && end.launchEvent.speed <= 2.2,
+      `run ${run}: velocidade fora da faixa física (${end.launchEvent.speed})`);
+    assert.equal(end.phase, 'solved', `run ${run}: fixture deve vencer`);
+    assert.ok(end.dwell >= 60, `run ${run}: dwell esperado >= 60 (${end.dwell})`);
+    assert.ok(end.trace.length > 0, `run ${run}: trajetória registrada`);
+    ticks.push(end.tick);
+  }
+  assert.ok(ticks.every(tk => tk === ticks[0]), `determinismo esperado nos 10 ticks: ${ticks.join(', ')}`);
 });
 
 test('L-02/L-03: duas composições falham sem ajuda', async t => {
@@ -115,19 +117,17 @@ test('P-07: reset elimina energia residual (mola recarregada)', async t => {
   const session = await createSceneSession(challenge1Document, placed);
   t.after(session.dispose);
   const initial = session.snapshot();
-  // Primeira execução (P3b parcial: pode não lançar devido a calibração pendente)
-  await runToEnd(session);
-  // LIMITAÇÃO P3b: a primeira execução pode não lançar a bola.
-  // Por ora, apenas verificamos se o reset funciona corretamente.
+  const first = await runToEnd(session);
+  assert.equal(first.phase, 'solved', 'primeira execução deve vencer');
   session.reset();
   const reset = session.snapshot();
   assert.equal(reset.phase, 'ready');
   assert.equal(reset.tick, 0);
   assert.equal(reset.dwell, 0);
-  // Posição de spawn reposta; velocidade zero (sem energia residual de lançamento)
   assert.deepEqual(reset.position, initial.position);
   assert.ok(reset.speed < 1e-9, `velocidade residual ${reset.speed}`);
   assert.equal(reset.launched, false, 'mola recarregada após reset');
-  // LIMITAÇÃO P3b: não verificamos se a segunda execução lança, pois a calibração
-  // da transferência de energia está pendente (ver docs/P3b.md).
+  const second = await runToEnd(session);
+  assert.equal(second.phase, 'solved', 'segunda execução após reset deve vencer');
+  assert.equal(second.tick, first.tick, 'execução após reset deve ser determinística');
 });

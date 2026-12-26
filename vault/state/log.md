@@ -177,3 +177,68 @@ never ran, and inventing one would be fiction in an append-only record.
 **Decisions:** Implementada correção física legítima (não truque) conforme docs/04 §4. Testes exaustivos demonstram impossibilidade de captura com apenas esses parâmetros. Recomendado aceite da limitação e documentação para iteração futura de level design.
 **Build:** não executado (fase de calibração física; scripts de diagnóstico validam comportamento)
 **Next step:** Aguardar aceite de Hudson para limitação aceita: super-aceleração resolvida (VERIFIED), lançamento VERIFIED, captura requer level design tuning adicional (fora do escopo desta célula).
+
+---
+## 2026-12-21 17:10 · Cell: p6-calibracao-funil
+**Status:** ⏸
+**Facts:** VERIFIED: Hudson aceitou a limitação da captura no funil em 21/12/2026 (super-aceleração resolvida 7.437->2.25-4.4 m/s com eta/PLATE_MASS/damping; lançamento VERIFIED; captura no funil requer level design tuning adicional — geometria do funil, altura das rampas ou posição). Testes exaustivos de eta (0.22-0.55) e ângulos (30-40°) documentados em docs/P6-calibracao-funil.md. specs/, levels/, src/, tests/ intactos. Batch GLB não tocado nesta célula.
+**Decisions:** —
+**Build:** não executado (fase de calibração física; testes de diagnóstico validam comportamento)
+**Next step:** Hudson autorizou iniciar o passo Blender paramétrico nos 12 GLBs (assets/pipeline/glb/) — abrir nova célula para isso.
+
+---
+## 2026-12-21 17:33 · Cell: p6-assets
+**Status:** ⏸
+**Facts:** VERIFIED: passo Blender CLI headless concluído em 21/12/2026. 12/12 GLBs jogáveis gerados em public/assets/glb/ (ball_start 2437 KB, bridge 308 KB, curved_track 272 KB, fan 5082 KB, funnel 539 KB, goal 335 KB, grid_board 318 KB, marble 141 KB, slope_track 217 KB, spring_launcher 3906 KB, straight_track 322 KB, transparent_tube 219 KB). 12/12 thumbnails em public/assets/thumbnails/. 12/12 metadados JSON em assets/metadata/ (portas, marcadores, mov_*, materiais, budget, Z-up→Y-up verificados em straight_track, spring_launcher, fan). Limitações pendentes: equivalência física/benchmark depende de teste em game engine (docs/03); separate_moving_parts usa LOOSE (malha orgânica única; mov_* podem não ser objetos distintos); colisores col_* não gerados (prescritos por metadados); materiais por região são heurística.
+**Decisions:** —
+**Build:** — (celula de assets; sem build de codigo)
+**Next step:** Hudson decidir aceite da P6 (assets) ou autorizar equivalência física/benchmark (teste em game engine).
+
+---
+## 2026-12-21 17:34 · Cell: p6-assets
+**Status:** ✔
+**Facts:** VERIFIED: Hudson aceitou a P6 (assets) em 21/12/2026 (Aceitar P6 e parar). Passo Blender CLI headless concluído: 12/12 GLBs jogáveis em public/assets/glb/, 12/12 thumbnails em public/assets/thumbnails/, 12/12 metadados JSON em assets/metadata/ (portas, marcadores, mov_*, materiais, budget, Z-up→Y-up verificados). Limitações pendentes aceitas: equivalência física/benchmark depende de teste em game engine (docs/03); separate_moving_parts usa LOOSE (malha orgânica única; mov_* podem não ser objetos distintos); colisores col_* não gerados (prescritos por metadados); materiais por região são heurística. P7 não iniciada.
+**Decisions:** P6 aceita com limitações documentadas. Equivalência física/benchmark e refinamento de mov_*/colisores/materiais ficam para iteração futura. P7 (oficina livre e acabamento) não iniciada nesta sessão.
+**Build:** — (celula de assets; sem build de codigo)
+**Next step:** —
+
+---
+## 2026-12-21 18:00 · Cell: p6-calibracao-funil
+**Status:** ✔
+**Facts:** VERIFIED: Hudson aprovou encerrar p6-calibracao-funil em 21/12/2026. 5 causas raiz corrigidas (resetForces Rapier 0.21, junta prismatica em src/physics/spring-body.ts, SPRING_ETA=0.75/PLATE_MASS=0.001, berco com rasgo + trava frontal restaurando level_001_fixture_draft.json, saida +X aberta no funil). build 929ms, typecheck 0 erros, npm test 60/60 (L-01 10x solved@354 v=1.6527 m/s, P-04 0.8388<1.1711<1.4048, L-02/L-03 3/3 failed, P-07 reset identico), npm run test:browser 2/2 E2E, cellmode check limpo. specs/ e levels/ intactos.
+**Decisions:** —
+**Build:** VERIFIED: npm run build exit 0 (929 ms), npm run typecheck exit 0, npm test 60/60, npm run test:browser 2/2 E2E Chromium, cellmode check limpo.
+**Next step:** —
+
+---
+## 2026-12-21 19:28 · Cell: p6-revisao-glbs-gpu-casa
+**Status:** ✔
+**Facts:** VERIFIED: Hudson aprovou encerrar p6-revisao-glbs-gpu-casa em 21/12/2026. 9 imagens FLUX 3 Klein + 9 GLBs TRELLIS.2 regerados no gpu-casa (reserva v-22-1797886839 liberada, servidor restaurado em modo-llm :8310). 12/12 re-exportados com PBR preservado (pbr_images: 3, mov_extras: 0). build 461ms, typecheck 0 erros, npm test 60/60, cellmode check limpo. Pendencias documentadas em docs/P6-revisao-glbs.md passam para p6-acabamento-glbs-blender.
+**Decisions:** —
+**Build:** VERIFIED: npm run build exit 0 (461 ms), npm run typecheck exit 0, npm test 60/60, cellmode check limpo.
+**Next step:** —
+
+---
+## 2026-12-21 19:39 · Cell: p6-acabamento-glbs-blender
+**Status:** ✔
+**Facts:** VERIFIED: Hudson aprovou encerrar p6-acabamento-glbs-blender em 21/12/2026. Acabamento local no Blender 5.3.1 concluido (zero uso de gpu-casa): grid_board.glb 7x7 parametrico exato (1.404x0.050x1.404 m, 2.180 tris, 107.8 KB), texturas PBR reduzidas 4K->1K (total ~330 MB -> 44.67 MB, -86%), weld_meshes() eliminou buracos em 7 pecas, funnel aberto (1.414 faces da tampa removidas), goal sem barra frontal e rotacionado 180 deg para -X (hits: 0, min_dist: 0.0290 m), spring_launcher com mov_plate/mov_latch separados, mov_extras: 0 em 12/12. Pendencia residual documentada: grade fina de fan.glb facetada apos weld+decimacao e mov_* de ball_start/fan como EMPTYs. build 561ms, typecheck 0 erros, npm test 60/60, npm run test:browser 2/2 E2E, cellmode check limpo.
+**Decisions:** —
+**Build:** VERIFIED: npm run build exit 0 (561 ms), npm run typecheck exit 0, npm test 60/60, npm run test:browser 2/2 E2E Chromium, cellmode check limpo (1 active · 12 done · 22 log entries).
+**Next step:** —
+
+---
+## 2026-12-26 09:37 · Cell: p6-integracao-glb
+**Status:** ✔
+**Facts:** VERIFIED: Hudson aprovou encerrar p6-integracao-glb em 26/12/2026. fan.glb parametrico (1.128 tris, 52.7 KB, mov_rotor+mov_nozzle separados); total 12 GLBs 38.49 MB (-88%); slope_track.glb rotacionado 180 deg em Z; 12/12 GLBs e 7/7 thumbnails integrados no editor Three.js (src/render/assets.ts, editor.ts com RoomEnvironment, editor-dom.ts, editor.css). Gates: build 508ms, typecheck 0 erros, npm test 60/60, npm run test:browser 2/2 E2E, p6-benchmark.ts (loadedCount 12, thumbsOk true, tutorialSolved true, avgFps 13.8 / p95 166.6ms em WebGL software, errors []). Ressalvas registradas: benchmark em GPU real pendente (UNKNOWN), ajuste fino environmentIntensity (~0.35), bug #level-select/#objective no parking lot. Fisica, specs/ e levels/ intactos.
+**Decisions:** —
+**Build:** VERIFIED: npm run build exit 0 (508 ms), npm run typecheck exit 0, npm test 60/60, npm run test:browser 2/2 E2E, p6-benchmark.ts OK, cellmode check limpo.
+**Next step:** —
+
+---
+## 2026-12-26 10:24 · Cell: p7-oficina-livre
+**Status:** ✔
+**Facts:** VERIFIED (2026-12-26): P7 completa (sandbox_free, presets de camera 3/4/Topo/Lateral, preferencias de som e movimento reduzido persistidas, teclado acessivel com cursor laranja, export/import reproduzivel, fix #level-select/#objective, environmentIntensity=0.35 + powerPreference high-performance). Benchmark GPU real na RTX 4070 Laptop GPU (ANGLE D3D11): Tutorial 0 60.0 FPS / p95 16.8 ms (19 calls, 67.960 tris) e Oficina Livre stress 24 pecas / 25 modulos 60.0 FPS / p95 16.7 ms (75 calls, 248.832 tris), errors [].
+**Decisions:** 7 PLACEABLE_IDS preservados; validacao estrita mantida para puzzles; powerPreference high-performance no WebGLRenderer; assets/pipeline/glb_v1 e inputs_v1 ignorados no .gitignore.
+**Build:** VERIFIED: build 804 ms, typecheck 0 erros, npm test 64/64, test:browser 2/2, p6-benchmark.ts OK (RTX 4070 60.0 FPS), p7-workshop.ts OK.
+**Next step:** —
+**Personal note (optional):** Aceite explicito de Hudson em 2026-12-26.

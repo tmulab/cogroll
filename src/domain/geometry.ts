@@ -54,62 +54,37 @@ function goalBasin(): LocalBox[] {
   ];
 }
 
-// Geometria graybox da mola (calibrada nas explorações P3): berço nivelado com topo a
-// 0,03 m locais (mundo 0,18 com root h=3; linha de centro da esfera 0,20), guias
-// laterais e parede de entrada baixa. O lançamento é energético (src/mechanisms/spring.ts).
-// CALIBRAÇÃO P6: berço ajustado para encurtar a extensão e facilitar alcance pela bola.
+// Geometria graybox da mola: berço nivelado com entrada em y=0,03 (port_in_w), dois
+// trilhos fenda em z=±0,020 deixando o rasgo central z∈[-0,013, +0,013] livre para a
+// placa prismática de disparo, e guias laterais.
 function springCradle(): LocalBox[] {
   return [
-    slab(-0.12, 0.03, 0.04, 0.03, 0, TRACK_W, SURFACE_T), // berço nivelado (topo local 0,03, extensão ajustada)
-    { pos: [-0.04, 0.07, -RAIL_Z], half: [0.06, 0.04, RAIL_W / 2], tilt: 0 }, // guia -z (recuo)
-    { pos: [-0.04, 0.07, RAIL_Z], half: [0.06, 0.04, RAIL_W / 2], tilt: 0 }, // guia +z (recuo)
+    slab(-0.10, 0.03, -0.015, 0.03, 0, TRACK_W, SURFACE_T),
+    slab(-0.015, 0.03, 0.065, 0.03, -0.020, 0.014, SURFACE_T),
+    slab(-0.015, 0.03, 0.065, 0.03, 0.020, 0.014, SURFACE_T),
+    { pos: [-0.015, 0.05, -RAIL_Z], half: [0.085, 0.025, RAIL_W / 2], tilt: 0 },
+    { pos: [-0.015, 0.05, RAIL_Z], half: [0.085, 0.025, RAIL_W / 2], tilt: 0 },
   ];
 }
 
-// Geometria graybox do funil (calibrada nas explorações P3): lajes inclinadas da boca
-// (local y=0,18; meia-boca 0,14) até o gargalo (meia-gargala 0,024; y=0,05), piso do
-// gargalo, guardas laterais e saída inclinada +x com guardas. Sem cone sólido fechando.
-// LIMITAÇÃO P3: a trajetória real da bola (lançamento em x≈0,65, v0≈1,77 m/s) cai no
-// chão em x≈1,04 antes de alcançar a boca do funil. A laje esquerda bloqueia a passagem
-// e a bola quica para trás. A calibração completa da geometria do funil vs. trajetória
-// real fica para revisão (P3b ou ajuste de contrato). Ver docs/P3.md para detalhes.
+// Geometria graybox do funil: boca aberta em y=0,16, saída +X desobstruída (vão vertical
+// y=0,055..0,105 acima do piso do gargalo), anteparo traseiro em -X, paredes laterais ±Z
+// e calha de saída contínua até port_out_e (+0,10; y=0,030, linha de centro 0,050).
 function funnelCone(): LocalBox[] {
-  const mouthHalf = 0.14;
-  const throatHalf = 0.024;
-  const mouthY = 0.18;
-  const throatY = 0.05;
+  const mouthHalf = 0.095;
+  const mouthY = 0.16;
+  const throatY = 0.055;
   const wall = 0.006;
-  const boxes: LocalBox[] = [];
-  for (const side of [-1, 1] as const) {
-    const x0 = side * mouthHalf;
-    const x1 = side * throatHalf;
-    const dx = x1 - x0;
-    const dy = throatY - mouthY;
-    const len = Math.hypot(dx, dy);
-    const theta = Math.atan2(dy, dx);
-    boxes.push({
-      pos: [(x0 + x1) / 2 + (wall / 2) * Math.sin(theta), (mouthY + throatY) / 2 - (wall / 2) * Math.cos(theta), 0],
-      half: [len / 2, wall / 2, 0.06],
-      tilt: theta,
-    });
-  }
-  boxes.push({ pos: [0, throatY - 0.004, 0], half: [throatHalf, 0.004, 0.028], tilt: 0 }); // piso do gargalo
-  boxes.push({ pos: [0, throatY + 0.02, -0.028], half: [throatHalf, 0.02, 0.004], tilt: 0 }); // guarda -z
-  boxes.push({ pos: [0, throatY + 0.02, 0.028], half: [throatHalf, 0.02, 0.004], tilt: 0 }); // guarda +z
-  // Guarda de retenção na borda externa do gargalo (segura a bola até o canal de saída).
-  boxes.push({ pos: [throatHalf + 0.004, throatY + 0.025, 0], half: [0.004, 0.025, 0.028], tilt: 0 });
-  // Saída: rampa do gargalo (0,024; 0,05) até (0,11; 0,01) + guardas laterais.
-  const dx = 0.086, dy = -0.04;
-  const len = Math.hypot(dx, dy);
-  const theta = Math.atan2(dy, dx);
-  boxes.push({
-    pos: [0.067 + (wall / 2) * Math.sin(theta), 0.03 - (wall / 2) * Math.cos(theta), 0],
-    half: [len / 2, wall / 2, 0.028],
-    tilt: theta,
-  });
-  boxes.push({ pos: [0.067, 0.035, -0.028], half: [0.043, 0.015, 0.004], tilt: 0 });
-  boxes.push({ pos: [0.067, 0.035, 0.028], half: [0.043, 0.015, 0.004], tilt: 0 });
-  return boxes;
+  return [
+    slab(-mouthHalf, mouthY, -0.030, throatY, 0, 0.12, wall),
+    slab(0.035, 0.105, mouthHalf, mouthY, 0, 0.12, wall),
+    { pos: [0, (mouthY + throatY) / 2 + 0.01, -0.055], half: [mouthHalf, (mouthY - throatY) / 2 + 0.01, wall / 2], tilt: 0 },
+    { pos: [0, (mouthY + throatY) / 2 + 0.01, 0.055], half: [mouthHalf, (mouthY - throatY) / 2 + 0.01, wall / 2], tilt: 0 },
+    { pos: [-0.034, throatY + 0.022, 0], half: [0.004, 0.022, 0.032], tilt: 0 },
+    slab(-0.030, throatY, 0.10, 0.030, 0, 0.056, 0.008),
+    slab(-0.030, throatY + 0.016, 0.10, 0.030 + 0.016, -0.030, 0.006, 0.016),
+    slab(-0.030, throatY + 0.016, 0.10, 0.030 + 0.016, 0.030, 0.006, 0.016),
+  ];
 }
 
 export function localBoxes(assetId: string): LocalBox[] {
@@ -157,5 +132,5 @@ export function worldTransform(local: LocalBox, piece: Piece): WorldBox {
   };
 }
 
-function rotZ(angle: number): Quat { return { x: 0, y: 0, z: Math.sin(angle / 2), w: Math.cos(angle / 2) }; }
-function rotY(angle: number): Quat { return { x: 0, y: Math.sin(angle / 2), z: 0, w: Math.cos(angle / 2) }; }
+export function rotZ(angle: number): Quat { return { x: 0, y: 0, z: Math.sin(angle / 2), w: Math.cos(angle / 2) }; }
+export function rotY(angle: number): Quat { return { x: 0, y: Math.sin(angle / 2), z: 0, w: Math.cos(angle / 2) }; }

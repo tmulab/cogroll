@@ -12,7 +12,11 @@ Status: 📋 planned · 🔵 active (max ONE) · ⏸ paused · ✔ done.
 | [p3b-mola-dinamica](cells/p3b-mola-dinamica.md) | mola-dinamica | ✔ | 2026-12-21 | — |
 | [gpu-capacidade-parallel](cells/gpu-capacidade-parallel.md) | gpu-capacidade | ✔ | 2026-12-21 | — |
 | [p4-vento-trilhos](cells/p4-vento-trilhos.md) | vento | ✔ | 2026-12-21 | — |
-| [p6-assets](cells/p6-assets.md) | assets | ⏸ | 2026-12-21 | Retomar pelo agendamento aut_299e77351001xGWOcUCOstxlA4 (16:00 Brasilia) e disparar o batch GLB na amd-r9700 com as 12 imagens ja geradas; seguir docs/P6.md + manifest.json; stop CONFERIDO; sem migrar para colab/4070 sem o sim do Hudson. |
+| [p6-assets](cells/p6-assets.md) | assets | ✔ | 2026-12-21 | — |
 | [p5-niveis-persistencia](cells/p5-niveis-persistencia.md) | niveis | ✔ | 2026-12-21 | — |
 | [p6-calibracao](cells/p6-calibracao.md) | calibracao | ✔ | 2026-12-21 | — |
-| [p6-calibracao-funil](cells/p6-calibracao-funil.md) | calibracao | 🔵 | 2026-12-21 | Ler docs/DIAGNOSTICO_CAPTURAS.md, docs/P6-calibracao.md, src/physics/scene.ts, src/domain/geometry.ts (funnelCone), src/levels/challenge1.ts e o teste L-01; medir a trajetória real da bola (x,y,z por tick) e comparar com a boca do funil; planejar ajuste de geometria/posição antes de codar |
+| [p6-calibracao-funil](cells/p6-calibracao-funil.md) | calibracao | ✔ | 2026-12-21 | — |
+| [p6-revisao-glbs-gpu-casa](cells/p6-revisao-glbs-gpu-casa.md) | assets | ✔ | 2026-12-21 | — |
+| [p6-acabamento-glbs-blender](cells/p6-acabamento-glbs-blender.md) | assets | ✔ | 2026-12-21 | — |
+| [p6-integracao-glb](cells/p6-integracao-glb.md) | render | ✔ | 2026-12-26 | — |
+| [p7-oficina-livre](cells/p7-oficina-livre.md) | p7 | ✔ | 2026-12-26 | — |

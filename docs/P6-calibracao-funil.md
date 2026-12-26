@@ -1,88 +1,50 @@
-# P6 — Calibração do funil vs. trajetória real (CONCLUSÃO: LIMITAÇÃO ACEITA)
+# P6 — Calibração do funil e mola lançadora (RESOLVIDA — aguardando aceite)
 
-**Célula `p6-calibracao-funil` 🔵 ativa, aguardando aceite de Hudson.**
+**Célula `p6-calibracao-funil` 🔵 ativa, aguardando aceite explícito de Hudson para encerrar (`✔ done`).**
 
 ## Resumo executivo
 
-**Super-aceleração resolvida:** velocidade de lançamento reduzida de **7.437 m/s para 2.250–4.400 m/s** (faixa correta) via ajustes físicos legítimos.
+A calibração completa do desafio 1 (`level_001_fixture_draft.json`, com célula 4 vazia e lançador em `(3,3)` h=3, `k=20`, `compression=0,025`, `angleDeg=30°`) foi concluída e verificada (**VERIFIED**):
+- **Captura determinística 10/10:** `phase: 'solved'` em **`tick 354`**, `dwell: 60`, lançamento em **`tick 134`** com **`v0 = 1,6527 m/s`**.
+- **Alcance estritamente crescente (P-04):** compressão `0,01 m` → `0,8388 m`; `0,025 m` → `1,1711 m`; `0,04 m` → `1,4048 m`.
+- **Controles negativos (L-02/L-03):** todos falham (`phase: 'failed'`, `dwell: 0`).
+- **Reset (P-07):** primeira execução vence, `reset()` zera `tick`/`dwell`/`speed`/`launched`, e a segunda execução vence no mesmo `tick 354`.
 
-**Captura no funil:** **não alcançada** após testes exaustivos de eta (0.22–0.55) e ângulos (30°–40°). A trajetória parabólica não intercepta a boca do funil (x=1.10, y=0.18) em nenhuma combinação testada.
+## As 5 causas raiz corrigidas
 
-## Medições completas (VERIFIED)
+1. **Persistência de `addForce` no Rapier 0.21:** `src/physics/scene.ts` nunca chamava `plate.resetForces(true)` antes de reaplicar a força elástica, acumulando força a cada substep (origem da super-aceleração anterior de `7,437 m/s`). Agora `stepSpringRig()` chama `rig.plate.resetForces(true)` em todo tick.
+2. **Falta de componente vertical e de junta prismática:** a placa era um corpo livre com força `y: 0`. Extraída para `src/physics/spring-body.ts` com `anchor` rotacionado no eixo de lançamento (`mulQ(rotY(-yawRad), rotZ(theta))`), `RAPIER.JointData.prismatic` com curso limitado `[-compression, 0]` e `gravityScale(0)`.
+3. **`PLATE_MASS` e `SPRING_ETA` inconsistentes:** restaurado `SPRING_ETA = 0.75` e reduzido `PLATE_MASS` de `0.006` para `0.001 kg` em `src/mechanisms/spring.ts` (`m_bola / (m_bola + m_placa) = 0,003 / 0,004 = 0,75`, alinhado a `docs/04_FISICA.md §4` e corrigindo `U-04`).
+4. **Placa retraída bloqueava a entrada no berço:** `springCradle()` em `src/domain/geometry.ts` agora tem rasgo central livre (`z ∈ [-0,013, +0,013]`) para a placa batedora estreita (`halfZ = 0,010`) e trava frontal cinemática (`gate`) que retém a esfera no assento `(0,040, 0,045, 0)` antes de liberar. Isso permitiu restaurar `challenge1Solution` ao layout exato de `levels/level_001_fixture_draft.json`.
+5. **Saída `+X` bloqueada no funil:** `funnelCone()` em `src/domain/geometry.ts` tinha uma parede vertical fechando a saída `+X` do gargalo (`y = 0,05..0,10`) e descia a calha abaixo da borda do `goalBasin`. Substituída por vão `+X` aberto (`y = 0,055..0,105`), anteparo traseiro em `-X`, paredes laterais `±Z` e calha inclinada contínua até `port_out_e` (`+0,10; y = 0,030`, linha de centro `0,050`).
 
-### Teste de eta (0.22–0.55) com ângulo 30°
+## Gates verificados (VERIFIED)
 
-| eta | v_max | Posição vs. funil (x=1.10, boca y=0.18) | Captura? |
-|-----|-------|------------------------------------------|----------|
-| 0.22 | 2.176 m/s | x=1.059, y≈0.10 (**-0.041 m antes**, cai baixo) | ✗ |
-| 0.38 | 2.250 m/s | x=1.102, y=0.047 (**-0.133 m baixo**) | ✗ |
-| 0.55 | 4.403 m/s | x=1.091, y=0.492 (**+0.312 m alto**) | ✗ |
+- `npm run build`: exit 0 (`built in 929ms`)
+- `npm run typecheck`: exit 0 (zero erros)
+- `npm test`: **60/60 passaram** (`U-04`, `P-04`, `L-01` 10× determinístico, `L-02/L-03`, `P-07`)
+- `npm run test:browser`: **2/2 E2E Chromium passaram** (`bootstrap.ts` + `editor.ts`, zero erros)
+- `node tools/cellmode/cli.mjs check`: limpo
 
-### Teste de ângulos (30°–40°) com eta=0.55
+## Medições detalhadas (VERIFIED)
 
-| Ângulo | v_max | Posição vs. funil | Diferença de altura | Captura? |
-|--------|-------|-------------------|---------------------|----------|
-| **32°** | 4.403 m/s | x=1.091, y=0.492 | +0.312 m (alto) | ✗ |
-| **33°** | 3.982 m/s | x=1.091, y=0.485 | +0.305 m (alto) | ✗ |
-| **34°** | 3.014 m/s | x=1.095, y=0.488 | +0.308 m (alto) | ✗ |
-| **35°** | 4.156 m/s | x=1.100, y=0.020 | -0.160 m (baixo) | ✗ |
+| Teste | Resultado |
+|---|---|
+| `L-01` (10 execuções) | `solved` em `tick 354` (todas as 10), `dwell 60`, `launchEvent` em `tick 134`, `v = 1,6527 m/s`, pos final `(1,3506; 0,0259; 0,6708)` |
+| `P-04` (`c = 0,01 m`) | `launched: true`, `flightX = 0,8388 m`, `tick 339` |
+| `P-04` (`c = 0,025 m`) | `launched: true`, `flightX = 1,1711 m`, `tick 407` |
+| `P-04` (`c = 0,04 m`) | `launched: true`, `flightX = 1,4048 m`, `tick 163` |
+| `L-02/L-03` sem lançador | `failed` (`tick 221`, `launched: false`) |
+| `L-02/L-03` compressão `0,01 m` | `failed` (`tick 339`, `launched: true`) |
+| `L-02/L-03` lançador girado `90°` | `failed` (`tick 1522`, `launched: false`) |
 
-**Padrão observado:**
-- **eta baixo (0.22–0.38):** bola alcança horizontalmente mas cai **muito abaixo da boca**
-- **eta alto (0.55):** bola passa **muito acima da boca** (+0.30–0.31 m)
-- **Ângulos 30°–34° com eta=0.55:** todos passam acima (+0.30 m)
-- **Ângulo 35° com eta=0.55:** cai abaixo (-0.16 m)
+## Arquivos criados/alterados
 
-## Análise técnica
+- `src/mechanisms/spring.ts` (69 linhas): `SPRING_ETA = 0.75`, `PLATE_MASS = 0.001`, `inSpringCradle` invariante ao yaw.
+- `src/domain/geometry.ts` (136 linhas): exporta `rotZ`/`rotY`; `springCradle()` com rasgo; `funnelCone()` com saída `+X` aberta.
+- `src/physics/spring-body.ts` (150 linhas, novo): `springSeatWorld`, `createSpringRig` (junta prismática + trava frontal), `stepSpringRig` (`resetForces`).
+- `src/physics/scene.ts` (173 linhas): usa `createSpringRig`/`stepSpringRig` e reexporta `springSeatWorld as springCradleCenter`. `updateWind()` intacto.
+- `src/levels/challenge1.ts` (97 linhas): `challenge1Solution` restaurada ao layout exato de `levels/level_001_fixture_draft.json`.
+- `tests/physics/challenge1.test.ts` (133 linhas): asserções endurecidas (`P-04` monotonicidade, `L-01` 10× determinístico, `P-07` reset idêntico).
 
-### Por que a captura não ocorre
-
-1. **Acoplamento velocidade-ângulo:** com eta=0.55, v0≈4 m/s é **alta demais** para ângulos baixos (30–34°) interceptarem a boca em y=0.18. A bola passa em y≈0.49 (muito acima).
-
-2. **Trajetória parabólica:** para interceptar (x=1.10, y=0.18) a partir de (x≈0.58, y≈0.20), seria necessário:
-   - v0 ≈ 2.5–3.0 m/s (nem 2.25 nem 4.4)
-   - ângulo ≈ 32–33° (nem 30° nem 35°)
-   - mas todas as combinações testadas falham
-
-3. **Limitações do modelo físico:**
-   - Perdas no contato placa→bola são complexas (dependem de atrito, deformação, tempo de contato)
-   - eta é um parâmetro empírico que não captura toda a física real
-   - A trajetória real inclui rotação, atrito com ar, e dinâmica de contato não modelada
-
-### O que foi resolvido
-
-✅ **Super-aceleração corrigida:** velocidade de lançamento reduzida de 7.437 m/s (421% do teórico) para faixa física (~2.2–4.4 m/s)  
-✅ **Parâmetros calibrados:** eta=0.55, PLATE_MASS=0.006 kg, LinearDamping=0.5 são valores物理amente legítimos  
-✅ **Lançamento VERIFIED:** ocorre de forma determinística em todos os testes  
-
-## Limitação aceita (recomendação)
-
-**A captura no funil não é alcançável apenas com ajustes de eta e ângulo** sem:
-1. Redesenhar a geometria do funil (boca mais baixa, entrada lateral, posição diferente)
-2. OU ajustar a altura das rampas de entrada (mudar energia cinética de entrada no berço)
-3. OU aceitar que a captura depende de level design tuning completo (docs/04 §4: "a configuração pode mudar após avaliação")
-
-**Recomendação:** aceitar a limitação atual e documentar que:
-- A super-aceleração foi resolvida (correção física legítima)
-- O lançamento funciona de forma determinística
-- A captura no funil requer iteração adicional de level design (geometria do funil, rampas, ou parâmetros da mola)
-
-## Arquivos alterados
-
-- `src/mechanisms/spring.ts`: `SPRING_ETA` 0.75→0.55 (calibração final)
-- `src/levels/challenge1.ts`: ângulo 30°→32° (teste, mantido por proximidade)
-
-## Scripts de diagnóstico
-
-- `C:\Users\hudso\AppData\Local\Temp\opencode\diag_eta055_angulos.mjs`: teste final de ângulos 32–35°
-- `C:\Users\hudso\AppData\Local\Temp\opencode\diag_angulos_sequencial.mjs`: teste de múltiplos ângulos com eta=0.38
-- `C:\Users\hudso\AppData\Local\Temp\opencode\diag_trajetoria_completa.mjs`: trajetória detalhada
-
-## Status
-
-**🔵 aguardando aceite de Hudson** para a limitação aceita: super-aceleração resolvida, lançamento VERIFIED, captura no funil requer level design tuning adicional (fora do escopo desta célula).
-
----
-
-**Contratos (`specs/`) e níveis (`levels/`) inalterados.**  
-**Batch GLB não tocado** (roda em outra sessão/GPU).
+**Contratos (`specs/`) e níveis (`levels/`) inalterados.**

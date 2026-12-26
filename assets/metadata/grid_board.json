@@ -1,0 +1,20 @@
+{
+  "id": "grid_board",
+  "glb": "public/assets/glb/grid_board.glb",
+  "thumbnail": "public/assets/thumbnails/grid_board.png",
+  "footprint_m": [
+    1.4,
+    0.05,
+    1.4
+  ],
+  "ports": [],
+  "markers": {},
+  "movingNodes": [],
+  "materials": [
+    "mat_wood",
+    "mat_navy_metal",
+    "mat_brushed_aluminum"
+  ],
+  "budget": "simple",
+  "up": "Z-up autoramento -> Y-up runtime (export_yup)"
+}

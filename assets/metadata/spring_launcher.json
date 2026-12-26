@@ -1,0 +1,50 @@
+{
+  "id": "spring_launcher",
+  "glb": "public/assets/glb\\spring_launcher.glb",
+  "thumbnail": "public/assets/thumbnails/spring_launcher.png",
+  "footprint_m": [
+    0.2,
+    0.14,
+    0.2
+  ],
+  "ports": [
+    {
+      "name": "port_in_w",
+      "kind": "in",
+      "localCenterline": [
+        -0.1,
+        0.05,
+        0
+      ],
+      "direction": [
+        -1,
+        0,
+        0
+      ]
+    }
+  ],
+  "markers": {
+    "release_center_nominal": [
+      0.05,
+      0.09,
+      0
+    ],
+    "axis_hinge": [
+      0,
+      0.025,
+      0
+    ]
+  },
+  "movingNodes": [
+    "mov_plate",
+    "mov_latch",
+    "mov_spring_visual"
+  ],
+  "materials": [
+    "mat_orange",
+    "mat_brushed_aluminum",
+    "mat_navy_metal"
+  ],
+  "budget": "mechanism",
+  "up": "Z-up autoramento -> Y-up runtime (export_yup)"
+}

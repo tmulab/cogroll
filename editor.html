@@ -19,6 +19,13 @@
         <div id="inventory" role="toolbar" aria-label="Inventário de peças"></div>
         <div class="commands">
           <select id="level-select" aria-label="Selecionar nível"></select>
+          <select id="camera-select" aria-label="Preset de câmera">
+            <option value="iso">Câmera 3/4</option>
+            <option value="top">Câmera Topo</option>
+            <option value="side">Câmera Lateral</option>
+          </select>
+          <button id="toggle-sound" type="button" aria-pressed="false">Som: desligado</button>
+          <button id="toggle-motion" type="button" aria-pressed="false">Movimento: normal</button>
           <button id="run" disabled>Executar</button>
           <button id="reset" disabled>Reiniciar</button>
           <button id="undo" disabled>Desfazer</button>

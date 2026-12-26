@@ -1,14 +1,18 @@
-// Renderização do editor: grade 7×7, peças graybox (mesmas caixas da física), prévia/ghost,
+// Renderização do editor: grade 7×7, GLBs finais com fallback graybox, prévia/ghost,
 // realce de seleção e a esfera. Sem lógica de regras; a UI dispara comandos.
 import {
   BoxGeometry, DirectionalLight, GridHelper, Group, HemisphereLight, Mesh, MeshStandardMaterial,
-  OrthographicCamera, Plane, Quaternion, Raycaster, Scene, SphereGeometry, Vector2, Vector3, WebGLRenderer,
+  OrthographicCamera, Plane, PMREMGenerator, Quaternion, Raycaster, Scene, SphereGeometry, Vector2, Vector3, WebGLRenderer,
 } from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { ballRadius, boardWidth, cellCenter } from '../domain/catalog.ts';
 import { localBoxes, worldTransform } from '../domain/geometry.ts';
 import type { Piece } from '../domain/scene.ts';
 import type { SceneSnapshot } from '../physics/scene.ts';
+import { createAssetLibrary } from './assets.ts';
+import { applyCameraPreset, createCursorRing } from './camera.ts';
+import type { CameraPreset } from '../ui/preferences.ts';
 
 const COLORS: Record<string, string> = {
   ball_start: '#f18a23',
@@ -21,21 +25,23 @@ const COLORS: Record<string, string> = {
 const mid = boardWidth / 2;
 
 export function showEditor(canvas: HTMLCanvasElement) {
-  const renderer = new WebGLRenderer({ canvas, alpha: true, antialias: true });
+  const renderer = new WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: 'high-performance' });
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
   renderer.shadowMap.enabled = true;
   const scene = new Scene();
+  const pmrem = new PMREMGenerator(renderer);
+  const envRT = pmrem.fromScene(new RoomEnvironment(), 0.04);
+  scene.environment = envRT.texture;
+  scene.environmentIntensity = 0.35;
+  pmrem.dispose();
   const camera = new OrthographicCamera();
-  camera.position.set(mid - 2, 2.5, mid + 2);
   const controls = new OrbitControls(camera, canvas);
-  controls.target.set(mid, 0, mid);
   controls.enablePan = false;
   controls.minPolarAngle = 0.4;
   controls.maxPolarAngle = 1.25;
   controls.minZoom = 0.8;
   controls.maxZoom = 2.5;
-  controls.update();
-  controls.saveState();
+  applyCameraPreset(camera, controls, 'iso', mid);
 
   const key = new DirectionalLight(0xfff2df, 2.3);
   key.position.set(3, 5, -2);
@@ -45,7 +51,7 @@ export function showEditor(canvas: HTMLCanvasElement) {
   Object.assign(key.shadow.camera, { left: -1.1, right: 1.1, top: 1.1, bottom: -1.1, far: 10 });
   key.shadow.camera.updateProjectionMatrix();
   key.shadow.normalBias = 0.001;
-  scene.add(key, key.target, new HemisphereLight(0xffffff, 0xe1d8cb, 1.6));
+  scene.add(key, key.target, new HemisphereLight(0xffffff, 0xe1d8cb, 0.95));
 
   const base = new Mesh(new BoxGeometry(1.48, 0.08, 1.48), new MeshStandardMaterial({ color: '#263b55' }));
   base.position.set(mid, -0.08, mid);
@@ -58,19 +64,27 @@ export function showEditor(canvas: HTMLCanvasElement) {
   floor.receiveShadow = true;
   scene.add(floor);
   const grid = new GridHelper(boardWidth, 7, '#916f50', '#916f50');
-  grid.position.set(mid, 0.0005, mid);
+  grid.position.set(mid, 0.001, mid);
   scene.add(grid);
 
   const piecesGroup = new Group();
   const ghostGroup = new Group();
-  scene.add(piecesGroup, ghostGroup);
+  const cursorRing = createCursorRing();
+  scene.add(piecesGroup, ghostGroup, cursorRing);
 
-  const marble = new Mesh(new SphereGeometry(ballRadius), new MeshStandardMaterial({ color: '#f68a17', roughness: 0.3 }));
-  const stripe = new Mesh(new SphereGeometry(ballRadius * 1.006, 32, 6, 0, Math.PI * 2, 1.41, 0.32),
-    new MeshStandardMaterial({ color: '#fff5da' }));
-  marble.add(stripe);
-  marble.castShadow = true;
-  scene.add(marble);
+  const marbleGroup = new Group();
+  const marbleFallback = new Mesh(new SphereGeometry(ballRadius), new MeshStandardMaterial({ color: '#f68a17', roughness: 0.3 }));
+  marbleFallback.add(new Mesh(new SphereGeometry(ballRadius * 1.006, 32, 6, 0, Math.PI * 2, 1.41, 0.32),
+    new MeshStandardMaterial({ color: '#fff5da' })));
+  marbleFallback.castShadow = true;
+  marbleGroup.add(marbleFallback);
+  scene.add(marbleGroup);
+
+  let boardAdded = false;
+  let marbleAdded = false;
+  let lastFixed: Piece[] = [];
+  let lastPlaced: Piece[] = [];
+  let lastSelected: string | null = null;
 
   function draw() { renderer.render(scene, camera); }
   controls.addEventListener('change', draw);
@@ -108,30 +122,49 @@ export function showEditor(canvas: HTMLCanvasElement) {
 
   function clearGroup(group: Group) {
     const materials = new Set<MeshStandardMaterial>();
-    for (const child of group.children) {
-      if (child instanceof Mesh) {
-        child.geometry.dispose();
-        if (child.material instanceof MeshStandardMaterial) materials.add(child.material);
+    group.traverse(child => {
+      if (!(child instanceof Mesh)) return;
+      if (!child.userData.sharedAsset) child.geometry.dispose();
+      if ((!child.userData.sharedAsset || child.userData.ownedMaterial) && child.material instanceof MeshStandardMaterial) {
+        materials.add(child.material);
       }
-    }
+    });
     for (const mat of materials) mat.dispose();
     group.clear();
   }
 
+  function swapEnvironment() {
+    if (!boardAdded && assets.has('grid_board')) {
+      const boardGlb = assets.cloneBoard();
+      if (boardGlb) { scene.add(boardGlb); base.visible = floor.visible = false; boardAdded = true; }
+    }
+    if (!marbleAdded && assets.has('marble')) {
+      const marbleGlb = assets.cloneMarble();
+      if (marbleGlb) { marbleGroup.add(marbleGlb); marbleFallback.visible = false; marbleAdded = true; }
+    }
+  }
+
+  function sync(fixed: Piece[], placed: Piece[], selectedId: string | null) {
+    lastFixed = fixed; lastPlaced = placed; lastSelected = selectedId;
+    clearGroup(piecesGroup);
+    for (const piece of [...fixed, ...placed]) {
+      const selected = piece.id === selectedId;
+      const glb = assets.clonePiece(piece, selected);
+      if (glb) { piecesGroup.add(glb); continue; }
+      const material = new MeshStandardMaterial({
+        color: COLORS[piece.assetId] ?? '#9aa2a8',
+        emissive: selected ? '#ffd27a' : '#000000',
+        emissiveIntensity: selected ? 0.5 : 0,
+      });
+      for (const mesh of build(piece, material)) piecesGroup.add(mesh);
+    }
+    draw();
+  }
+
+  const assets = createAssetLibrary(() => { swapEnvironment(); sync(lastFixed, lastPlaced, lastSelected); });
+
   return {
-    sync(fixed: Piece[], placed: Piece[], selectedId: string | null) {
-      clearGroup(piecesGroup);
-      for (const piece of [...fixed, ...placed]) {
-        const selected = piece.id === selectedId;
-        const material = new MeshStandardMaterial({
-          color: COLORS[piece.assetId] ?? '#9aa2a8',
-          emissive: selected ? '#ffd27a' : '#000000',
-          emissiveIntensity: selected ? 0.5 : 0,
-        });
-        for (const mesh of build(piece, material)) piecesGroup.add(mesh);
-      }
-      draw();
-    },
+    sync,
     setGhost(assetId: string | null, cell: { c: number; r: number } | null, yaw: number, steps: number, valid: boolean) {
       clearGroup(ghostGroup);
       if (!assetId || !cell) { draw(); return; }
@@ -145,16 +178,29 @@ export function showEditor(canvas: HTMLCanvasElement) {
       draw();
     },
     setBall(position: { x: number; y: number; z: number }) {
-      marble.position.set(position.x, position.y, position.z);
-      marble.quaternion.identity();
+      marbleGroup.position.set(position.x, position.y, position.z);
+      marbleGroup.quaternion.identity();
       draw();
     },
     frame() { controls.reset(); },
-    render(prev: SceneSnapshot, next: SceneSnapshot, alpha: number) {
-      marble.position.copy(prev.position as Vector3).lerp(next.position as Vector3, alpha);
-      const q = new Quaternion();
-      marble.quaternion.copy(prev.rotation as Quaternion).slerp(q.copy(next.rotation as Quaternion), alpha);
+    setCameraPreset(preset: CameraPreset) { applyCameraPreset(camera, controls, preset, mid); draw(); },
+    setCursor(cell: { c: number; r: number } | null) {
+      cursorRing.visible = !!cell;
+      if (cell) { const { x, z } = cellCenter(cell.c, cell.r); cursorRing.position.set(x, 0, z); }
       draw();
+    },
+    render(prev: SceneSnapshot, next: SceneSnapshot, alpha: number) {
+      marbleGroup.position.copy(prev.position as Vector3).lerp(next.position as Vector3, alpha);
+      const q = new Quaternion();
+      marbleGroup.quaternion.copy(prev.rotation as Quaternion).slerp(q.copy(next.rotation as Quaternion), alpha);
+      draw();
+    },
+    loadedAssets: () => assets.loadedIds(),
+    renderInfo() {
+      const gl = renderer.getContext();
+      const ext = gl.getExtension('WEBGL_debug_renderer_info');
+      const gpu = String(ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER));
+      return { gpu, calls: renderer.info.render.calls, triangles: renderer.info.render.triangles };
     },
     cellAt(clientX: number, clientY: number): { c: number; r: number } | null {
       const rect = canvas.getBoundingClientRect();
@@ -177,6 +223,8 @@ export function showEditor(canvas: HTMLCanvasElement) {
       return { x: ((v.x + 1) / 2) * rect.width, y: ((1 - v.y) / 2) * rect.height };
     },
     dispose() {
+      assets.dispose();
+      envRT.dispose();
       observer.disconnect();
       controls.dispose();
       renderer.dispose();

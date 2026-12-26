@@ -1,21 +1,22 @@
 // Sessão física reconstruída a partir do documento de cena (peças fixas + colocadas).
 // Colisores são caixas graybox derivadas das portas do catálogo; a renderização nunca é
 // autoritativa. Mesma família de parâmetros da P1 (fricção 0,35, restituição 0,10).
-// A mola aplica força elástica F = -kx sobre uma placa dinâmica (docs/04 §4). A energia
-// elástica é transferida via contato placa→bola, sem impulso artificial. A placa tem
-// curso limitado e trava; ao liberar, a força da mola acelera a placa.
+// A mola usa placa dinâmica guiada por junta prismática (src/physics/spring-body.ts),
+// transferindo energia elástica via contato físico sem impulso artificial (docs/04 §4).
 // O soprador (fan) aplica força de arrasto do campo de vento (docs/04 §5) apenas dentro
 // da região de atuação; fora dela, força zero (src/mechanisms/wind.ts).
 import RAPIER from '@dimforge/rapier3d-compat';
 import { boardWidth, cellCenter, heightStep, rotatePlanar, tile } from '../domain/catalog.ts';
 import { localBoxes, worldTransform } from '../domain/geometry.ts';
 import type { Piece, SceneDocument } from '../domain/scene.ts';
-import { inSpringCradle, springForce, springParams, PLATE_MASS } from '../mechanisms/spring.ts';
+import { springParams } from '../mechanisms/spring.ts';
 import { fanParams, jetDirection, nozzleWorld, windForceOnBall } from '../mechanisms/wind.ts';
+import { createSpringRig, springSeatWorld, stepSpringRig, type Point, type SpringRig } from './spring-body.ts';
 import { createWorld, HZ, newWorld } from './world.ts';
 
 type Q = { x: number; y: number; z: number; w: number };
-type Point = { x: number; y: number; z: number };
+
+export { springSeatWorld as springCradleCenter };
 
 function material(shape: RAPIER.ColliderDesc) {
   return shape.setFriction(0.35).setRestitution(0.1);
@@ -45,19 +46,6 @@ export function goalRegion(piece: Piece): GoalRegion {
   };
 }
 
-// Centro do berço da mola em mundo: porta de entrada (linha de centro) elevada 0,03 m,
-// que é a altura em que a esfera repousa no berço nivelado (topo local 0,03 + raio 0,02).
-// CALIBRAÇÃO P6: offset reduzido de -0.1 para -0.08 para aproximar o berço do início da célula.
-export function springCradleCenter(piece: Piece): Point {
-  const { x, z } = cellCenter(piece.cell.c, piece.cell.r);
-  const [lx, lz] = [Math.cos(piece.yawQuarterTurns * Math.PI / 2) * -0.08, Math.sin(piece.yawQuarterTurns * Math.PI / 2) * -0.08];
-  return {
-    x: x + lx,
-    y: piece.anchorHeightSteps * heightStep + 0.05,
-    z: z + lz,
-  };
-}
-
 export type ScenePhase = 'ready' | 'running' | 'paused' | 'solved' | 'failed';
 
 export async function createSceneSession(scene: SceneDocument, placed: Piece[]) {
@@ -72,7 +60,6 @@ export async function createSceneSession(scene: SceneDocument, placed: Piece[]) 
     piece: springPiece,
     params: springParams(springPiece, locks?.spring_launcher as Record<string, unknown> | undefined),
   } : null;
-  const cradle = spring ? springCradleCenter(spring.piece) : null;
 
   // Soprador lateral (docs/04 §5): campo de vento local; origem e direção a partir do
   // marcador nozzle_origin e do yaw da peça. Força zero fora da região de atuação.
@@ -84,32 +71,13 @@ export async function createSceneSession(scene: SceneDocument, placed: Piece[]) 
 
   let world = await createWorld();
   let ball = buildWorld(world, scene, pieces, start);
-  
-  // Placa dinâmica da mola: corpo separado com junta prismática (curso limitado).
-  let plate: RAPIER.RigidBody | null = null;
-  let plateLatched = true; // Trava segura a placa compressa inicialmente.
-  
-    if (spring && cradle) {
-    const { compression } = spring.params;
-    // Posição inicial da placa: compressa (deslocada para trás na direção do porto).
-    const platePos = { x: cradle.x - compression, y: cradle.y, z: cradle.z };
-    plate = world.createRigidBody(
-      RAPIER.RigidBodyDesc.dynamic()
-        .setTranslation(platePos.x, platePos.y, platePos.z)
-        .setLinearDamping(0.5) // CALIBRAÇÃO P6-funil: amortecimento viscoso moderado (0.1→0.5)
-                               // para drenar energia parasita da placa e evitar super-aceleração.
-    );
-    // Collider da placa: caixa fina que empurra a bola, com massa definida.
-    const plateCollider = RAPIER.ColliderDesc.cuboid(0.01, 0.02, 0.03)
-      .setMass(PLATE_MASS);
-    world.createCollider(material(plateCollider), plate);
-  }
+  let springRig: SpringRig | null = spring
+    ? createSpringRig(world, spring.piece, spring.params, scene.ball.radius)
+    : null;
 
   let phase: ScenePhase = 'ready';
   let tick = 0;
   let dwell = 0;
-  let launched = false;
-  let launchEvent: { tick: number; position: Point; speed: number } | null = null;
   let trace: Point[] = [];
 
   function snapshot() {
@@ -119,8 +87,8 @@ export async function createSceneSession(scene: SceneDocument, placed: Piece[]) 
       rotation: ball.rotation() as Q,
       speed: norm(ball.linvel()),
       spin: norm(ball.angvel()),
-      launched,
-      launchEvent: launchEvent ? { ...launchEvent } : null,
+      launched: springRig?.launched ?? false,
+      launchEvent: springRig?.launchEvent ? { ...springRig.launchEvent } : null,
       trace: trace.map(p => ({ ...p })),
     };
   }
@@ -128,61 +96,6 @@ export async function createSceneSession(scene: SceneDocument, placed: Piece[]) 
   function insideGoal(p: Point, speed: number) {
     return !!region && p.x >= region.xMin && p.x <= region.xMax && p.y >= region.yMin &&
       p.y <= region.yMax && p.z >= region.zMin && p.z <= region.zMax && speed < scene.goal.maxSpeed;
-  }
-
-  // Liberar a trava da placa quando a bola está capturada no berço e freada.
-  function checkLatchRelease() {
-    if (!spring || !cradle || !plateLatched || launched) return;
-    const p = ball.translation() as Point;
-    const speed = norm(ball.linvel());
-    if (inSpringCradle(p, cradle, speed)) {
-      plateLatched = false; // Liberar trava: força da mola acelera a placa.
-    }
-  }
-
-  // Física da mola (docs/04 §4): modelo híbrido com placa dinâmica.
-  // A placa é um corpo dinâmico acelerado por força elástica F = -kx (Lei de Hooke).
-  // A energia elástica U = 1/2 kx² é transferida via contato placa→bola.
-  // Nota: a implementação completa com junta prismática e limitadores de curso fica
-  // para iteração futura; por ora, a placa é movida diretamente pela força da mola.
-  function updateSpring() {
-    if (!spring || !plate || !cradle || launched) return;
-    
-    const { k, compression, angleDeg } = spring.params;
-    const theta = angleDeg * Math.PI / 180;
-    const yaw = spring.piece.yawQuarterTurns * Math.PI / 2;
-    
-    // Direção de lançamento (eixo da mola).
-    const dirX = Math.cos(yaw) * Math.cos(theta);
-    const dirZ = Math.sin(yaw) * Math.cos(theta);
-    
-    // Se a trava está ativa, manter a placa na posição comprimida.
-    if (plateLatched) {
-      plate.setTranslation({ x: cradle.x - compression * dirX, y: cradle.y, z: cradle.z - compression * dirZ }, true);
-      plate.setLinvel({ x: 0, y: 0, z: 0 }, true);
-      return;
-    }
-    
-    // Força elástica F = k·|displacement| na direção do lançamento.
-    const platePos = plate.translation() as Point;
-    const displacement = (platePos.x - cradle.x) * dirX + (platePos.z - cradle.z) * dirZ;
-    
-    // Se a placa ainda está atrás da posição de repouso (displacement < 0), aplicar força.
-    if (displacement < 0) {
-      const forceMagnitude = springForce(k, -displacement); // Força proporcional à compressão.
-      plate.addForce({ x: forceMagnitude * dirX, y: 0, z: forceMagnitude * dirZ }, true);
-    }
-    
-    // Detectar quando a placa atingiu ou passou da posição de repouso e registrar lançamento.
-    const currentDisplacement = (platePos.x - cradle.x) * dirX + (platePos.z - cradle.z) * dirZ;
-    if (currentDisplacement >= 0 && !launched) {
-      const ballSpeed = norm(ball.linvel());
-      if (ballSpeed > 0.1) {
-        const ballPos = ball.translation() as Point;
-        launched = true;
-        launchEvent = { tick, position: { ...ballPos }, speed: ballSpeed };
-      }
-    }
   }
 
   // Física do vento (docs/04 §5): força de arrasto do campo local sobre a esfera.
@@ -209,19 +122,11 @@ export async function createSceneSession(scene: SceneDocument, placed: Piece[]) 
     pause() { if (phase === 'running') phase = 'paused'; },
     step() {
       if (phase !== 'running') return;
-      
-      // Verificar se a bola está no berço e liberar a trava da placa.
-      checkLatchRelease();
-      
-      // Atualizar física da mola antes do passo.
-      updateSpring();
-      
-      // Atualizar física do vento antes do passo (força de arrasto do campo local).
+      if (springRig) stepSpringRig(springRig, ball, tick);
       updateWind();
-      
       world.step();
       ++tick;
-      
+
       const p = ball.translation() as Point;
       const speed = norm(ball.linvel());
       if (tick % 4 === 0) trace.push({ ...p });
@@ -234,27 +139,10 @@ export async function createSceneSession(scene: SceneDocument, placed: Piece[]) 
       world.free();
       world = newWorld();
       ball = buildWorld(world, scene, pieces, start);
-      
-      // Resetar placa da mola.
-      plate = null;
-      plateLatched = true;
-      
-      if (spring && cradle) {
-        const { compression } = spring.params;
-        const platePos = { x: cradle.x - compression, y: cradle.y, z: cradle.z };
-        plate = world.createRigidBody(
-          RAPIER.RigidBodyDesc.dynamic()
-            .setTranslation(platePos.x, platePos.y, platePos.z)
-            .setLinearDamping(0.5) // CALIBRAÇÃO P6-funil: amortecimento consistente com criação inicial.
-        );
-        const plateCollider = RAPIER.ColliderDesc.cuboid(0.01, 0.02, 0.03)
-          .setMass(PLATE_MASS);
-        world.createCollider(material(plateCollider), plate);
-      }
-      
+      springRig = spring
+        ? createSpringRig(world, spring.piece, spring.params, scene.ball.radius)
+        : null;
       tick = dwell = 0;
-      launched = false;
-      launchEvent = null;
       trace = [];
       phase = 'ready';
       // Vento: sem estado próprio; o campo é reavaliado a cada substep (docs/04 §5).

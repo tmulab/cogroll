@@ -39,27 +39,27 @@ import sys
 ESTILO = (
     "Toy mechanical marble-run kit piece, single isolated object centered in frame, "
     "three-quarter view, clean neutral light-gray studio background, soft even "
-    "lighting, NO scene, NO text, NO floor clutter. Material style MUST match the "
-    "reference art: light wood, navy blue metal, brushed aluminum, transparent "
-    "acrylic, orange accents, silver nuts and bolts. Crisp product render, "
-    "realistic PBR materials."
+    "lighting, unobstructed rolling path, NO scene, NO text, NO floor clutter. "
+    "Crisp opaque PBR materials matching the kit palette: light wood, navy blue "
+    "metal, brushed aluminum, orange metal accents, silver bolts. Crisp studio "
+    "product render."
 )
 
 # --- 12 prompts (corpo da peca; o ESTILO e apendado) --------------------------
 # Derivados das descricoes de assets/pipeline/manifest.json.
 PROMPTS = {
-    "grid_board": "A square modular game board base: light wood tiles in a 7x7 grid, each tile with a small round metal socket hole, navy blue metal frame border with silver corner bolts, short feet underneath, seen slightly from above at an angle so the grid reads clearly.",
+    "grid_board": "A completely flat, empty square modular 7x7 wooden game board base seen from a 3/4 elevated angle: 49 identical flush light-wood square tiles arranged in a neat 7 by 7 grid, each tile with a tiny recessed metallic center socket, framed by a clean dark navy blue metal border with silver corner bolts, COMPLETELY EMPTY flat top surface with NO loose orange clips, pegs, or obstacles on the board.",
     "marble": "A single perfect glossy orange marble ball, 40 mm diameter, smooth seamless surface, subtle highlight, resting centered.",
-    "ball_start": "A small starting tower: navy blue metal lattice tower with a brushed aluminum cradle cup at the top holding an orange marble, an orange release-gate lever on the side, silver bolts, compact.",
+    "ball_start": "An EMPTY mechanical marble starting chute on a compact navy blue base: a brushed aluminum open-top U-shaped cradle trough tilted slightly toward the open right exit so a marble can roll straight out to the right, EMPTY interior with NO marble or ball inside, a small orange release gate lever mounted on the outside side wall, silver bolts.",
     "straight_track": "A straight U-shaped channel track segment: brushed aluminum channel with low side walls, resting on two navy blue metal support brackets with orange clamp straps, silver bolts.",
-    "slope_track": "An inclined U-shaped channel ramp segment: brushed aluminum channel sloping downward from left to right, navy blue support legs of two different heights underneath, orange clamp straps, silver bolts.",
-    "curved_track": "A 90-degree curved U-shaped channel track segment: brushed aluminum curved channel bending from west to south, navy blue support brackets, orange clamp straps, silver bolts.",
-    "bridge": "A two-cell elevated bridge track: a straight brushed aluminum U-channel deck raised on two navy blue metal end bases with a cross beam between them, orange clamp straps, silver bolts, clear space underneath.",
-    "transparent_tube": "A transparent acrylic tube segment: a clear cylinder tube with orange clamp rings at both ends and brushed aluminum fittings, interior visible through the wall.",
-    "spring_launcher": "A spring launcher module: orange metal frame with a brushed aluminum scoop cradle at the top, a visible steel coil spring under the plate, navy blue base, an orange latch lever on the side, silver bolts.",
-    "funnel": "A transparent acrylic funnel: a wide clear cone mouth on a navy blue metal tower, with a curved clear elbow outlet at the bottom, orange clamp rings, silver bolts.",
+    "slope_track": "An inclined mechanical marble ramp segment: a completely smooth unobstructed brushed aluminum U-channel sloping downward from left to right, completely open top and open ends, NO bolts, tabs, or obstacles inside the channel floor, supported underneath by two navy blue metal support legs of different heights with orange brackets strictly on the outer sides below the channel, silver bolts.",
+    "curved_track": "A 90-degree curved mechanical marble track segment: a solid opaque brushed aluminum U-shaped channel smoothly curving 90 degrees from left to front, completely open top and completely open at both ends, NO transparent acrylic walls, NO straps or bars crossing over the channel, supported from underneath by small navy blue metal feet with orange accent tabs strictly on the outside edges, silver bolts.",
+    "bridge": "A two-cell elevated mechanical bridge track: a completely smooth, unobstructed open-top brushed aluminum U-channel deck from left end to right end with low side walls, open at both ends so a marble rolls straight through freely, NO straps or bars crossing over the top of the channel, resting on two navy blue metal end pillar bases with a lower support beam underneath and clear empty space under the bridge, small orange clamp tabs strictly on the outer sides below the rim, silver bolts.",
+    "transparent_tube": "A thick-walled hollow frosted pale-silver mechanical tunnel tube segment with a wide open circular bore clearly visible straight through from left end to right end, dark hollow interior clearly open at both ends, bright orange clamp rings around the outside of both ends with silver bolts, resting on two low navy blue cradle feet underneath.",
+    "spring_launcher": "A mechanical marble spring launcher module: a brushed aluminum open-top U-shaped channel cradle open at BOTH the back left entry and the front right exit with NO bolts protruding inside the channel floor, tilted slightly upward toward the right, a visible silver steel coil spring mounted underneath the cradle, orange metal side support plates and small external latch lever on the outside, compact navy blue rectangular base with silver bolts.",
+    "funnel": "A solid smooth-walled mechanical funnel catcher on an open navy blue tripod frame: a wide seamless brushed-aluminum cone mouth with completely solid unbroken outer walls (NO side windows, NO holes on the side of the cone), smoothly tapering down into a wide open curved elbow pipe pointing horizontally to the right at the bottom, orange clamp ring around the narrow neck, silver bolts, photographed from a slightly elevated three-quarter angle so you see inside the open top of the cone.",
     "fan": "A lateral blower fan module: a navy blue cylindrical housing with a round grill and visible blue rotor blades, an orange conical nozzle pointing sideways, navy blue mounting base with silver bolts.",
-    "goal": "A goal catcher bowl: a low open green bowl basin on a navy blue metal base plate with silver bolts, wide entrance on one side.",
+    "goal": "An EMPTY wide shallow horseshoe U-shaped green painted metal catcher tray mounted on a flat navy blue metal base plate with silver corner bolts and small outer orange clamp tabs: completely smooth matte painted green interior, EMPTY interior with NO balls, NO spheres, NO objects inside the tray, the entire front left end completely open and flat flush with the floor, and a curved raised green back wall on the right end.",
 }
 
 # --- Parametros do grafo FLUX 3 Klein (fiel ao notebook flux3-trellis2.ipynb) -

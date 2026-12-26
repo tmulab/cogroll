@@ -1,12 +1,64 @@
 # Alterações
 
-## P6 — Calibração do funil vs. trajetória real (LIMITAÇÃO ACEITA)
+## P6 — Assets realistas: passo Blender concluído (12/12 GLBs jogáveis)
 
-- **Super-aceleração resolvida (VERIFIED):** velocidade de lançamento reduzida de **7.437 m/s para 2.250–4.400 m/s** (faixa física correta) via ajustes legítimos: `SPRING_ETA` 0.75→0.55, `PLATE_MASS` 0.009→0.006 kg, `LinearDamping` 0.1→0.5. Lançamento VERIFIED em todos os testes.
-- **Testes exaustivos de captura:** eta (0.22–0.55) e ângulos (30°–40°) testados. **Nenhuma combinação intercepta a boca do funil** (x=1.10, y=0.18): eta baixo → bola cai abaixo (-0.13 m); eta alto → bola passa acima (+0.31 m).
-- **Limitação aceita:** a captura no funil não é alcançável apenas com ajustes de eta e ângulo sem level design tuning adicional (geometria do funil, rampas, ou parâmetros completos da mola). A super-aceleração foi resolvida (correção física legítima), o lançamento funciona deterministicamente, mas a captura requer iteração futura.
-- **Documentação:** `docs/P6-calibracao-funil.md` atualizado com medições completas (eta 0.22–0.55, ângulos 30°–40°), análise técnica e recomendação de aceite da limitação.
-- **Status:** 🔵 aguardando aceite de Hudson para a limitação aceita. Contratos (`specs/`) e níveis (`levels/`) inalterados.
+- **Passo Blender CLI headless concluído (VERIFIED):** 12/12 GLBs jogáveis gerados em `public/assets/glb/` (ball_start 2437 KB, bridge 308 KB, curved_track 272 KB, fan 5082 KB, funnel 539 KB, goal 335 KB, grid_board 318 KB, marble 141 KB, slope_track 217 KB, spring_launcher 3906 KB, straight_track 322 KB, transparent_tube 219 KB).
+- **Thumbnails:** 12/12 em `public/assets/thumbnails/` (render 1:1, 512 px, câmera padrão).
+- **Metadados:** 12/12 JSON em `assets/metadata/` (portas, marcadores, mov_*, materiais, budget, Z-up→Y-up verificados em straight_track, spring_launcher, fan).
+- **Limitações pendentes:** equivalência física/benchmark depende de teste em game engine (docs/03); `separate_moving_parts` usa `LOOSE` (malha orgânica única; `mov_*` podem não ser objetos distintos); colisores `col_*` não gerados (prescritos por metadados); materiais por região são heurística.
+- **Status:** ⏸ aguardando aceite de Hudson ou autorização para equivalência física/benchmark. Contratos (`specs/`) e níveis (`levels/`) inalterados.
+
+## P7 — Oficina livre e acabamento (✔ concluída)
+
+- **Oficina livre (`src/levels/sandbox.ts`, novo):** modo `sandbox_free` sem objetivo obrigatório (`goal.pieceId = 'none'`), liberando as 7 peças placáveis com quantidades amplas.
+- **Preferências e som (`src/ui/preferences.ts`, novo):** `sound`, `reducedMotion` (`data-reduced-motion="true"` + `prefers-reduced-motion`) e `cameraPreset` persistidos em `localStorage`; tons WebAudio opcionais (desligados por padrão).
+- **Câmera e acessibilidade por teclado (`src/render/camera.ts`, novo + `editor-main.ts`):** presets `3/4`, `Topo` e `Lateral` (`#camera-select` / tecla `V`), cursor laranja `createCursorRing`, navegação `Arrow*`, `Enter`/`Space` para interagir e `1`–`7` para inventário.
+- **Export/import de montagem reproduzível (`src/persistence/save.ts`):** `exportAssembly` e `importAssembly` com suporte a `sandbox_free` sem relaxar validação de puzzles.
+- **Correções visuais e UI:** `#level-select` populado com os 4 níveis, `#objective` sincronizado com URL/nível, e `scene.environmentIntensity = 0.35` + `HemisphereLight(0.95)` restaurando o tom quente `#D6B183` da madeira.
+- **Benchmark GPU real (`src/render/editor.ts` + `src/editor-main.ts` + `tests/e2e/p6-benchmark.ts`):** `powerPreference: 'high-performance'`, telemetria `renderInfo()` e cena de estresse com 24 peças placáveis (25 módulos) na **`NVIDIA GeForce RTX 4070 Laptop GPU` (ANGLE D3D11)** — Tutorial 0: **`60.0 FPS` / `p95 16.8 ms`** (`19` draw calls, `67.960` tris); Oficina Livre stress 24 peças: **`60.0 FPS` / `p95 16.7 ms`** (`75` draw calls, `248.832` tris), `errors: []`. (Baseline anterior `15.8 FPS` era CPU SwiftShader; usar `BENCH_SW=1` para reproduzir.)
+- **Testes e gates:** `npm run build` OK (`804 ms`), `npm run typecheck` OK, `npm test` **64/64** (+4 em `tests/unit/p7-sandbox.test.ts`), `npm run test:browser` **2/2**, `p6-benchmark.ts` OK (RTX 4070 `60.0 FPS`), `p7-workshop.ts` OK, `cellmode check` limpo. Screenshots: `docs/p7-oficina-livre.png`, `docs/p7-camera-topo.png`, `docs/p6-editor-glb.png`. Evidência: `docs/P7.md`.
+
+## P6 — Integração dos 12 GLBs e thumbnails no editor Three.js (✔ concluída)
+
+- **`assets/pipeline/build_fan.py` (novo):** `fan.glb` paramétrico limpo (`1.128` tris, **`52.7 KB`**), `mov_rotor` + `mov_nozzle` separados e `nozzle_origin` em `[0.04, 0.05, 0]`. Total dos 12 GLBs caiu para **`38.49 MB`** (**-88%** vs. ~330 MB).
+- **`assets/pipeline/blender_to_asset.py`:** correção canônica 180° em Z para `slope_track.glb` (antes com declive invertido).
+- **`src/render/assets.ts` (novo) + `src/render/editor.ts` + `src/editor-main.ts`:** carregamento assíncrono dos 12 GLBs com fallback graybox, `RoomEnvironment` PBR e descarte seguro de geometria/textura compartilhadas. Física Rapier intacta.
+- **`src/ui/editor-dom.ts` + `src/editor.css`:** 7 thumbnails reais no inventário (44×44 px).
+- **`tests/e2e/p6-benchmark.ts` (novo):** verifica 12/12 GLBs, 7/7 thumbnails, equivalência física (Tutorial 0 resolvido) e mede FPS no Chromium (`13.8 FPS` / `p95 166.6 ms` em WebGL por software).
+- **Gates:** `build` OK (`508 ms`), `typecheck` OK, `npm test` **60/60**, `npm run test:browser` **2/2**, `p6-benchmark.ts` OK, `cellmode check` limpo. Screenshots: `docs/p6-editor-glb.png` e `docs/p6-challenge1-glb.png`.
+- **Pendências registradas:** benchmark em GPU real (`docs/03`), ajuste fino de `scene.environmentIntensity` para madeira do `grid_board` e bug pré-existente de `#level-select`/`#objective` (parking lot).
+
+## P6 — Acabamento local dos 12 GLBs no Blender 5.3.1 (✔ concluída)
+
+- **`weld_meshes()` + `downscale_textures(1024)` + cirurgias `funnel`/`goal`** em `assets/pipeline/blender_to_asset.py`:
+  - Total dos 12 GLBs reduzido de `~330 MB` para **`44.67 MB`** (**~86% menor**), mantendo `pbr_images: 3` nos 11 assets TRELLIS.2.
+  - Buracos de decimação eliminados em `straight_track`, `bridge`, `slope_track`, `curved_track`, `ball_start`, `spring_launcher` e `goal`.
+  - `funnel.glb`: removidas `1.414` faces da tampa do cotovelo de saída (`+X` aberta).
+  - `goal.glb`: removidas `195` faces da barra frontal e rotacionado `180°` para entrada `-X` (`centerline_ray_hits: 0`, `min_dist_m: 0.0290 m`).
+  - `spring_launcher.glb`: separação limpa de `mov_plate` e `mov_latch` (`mov_extras: 0` em 12/12).
+- **`assets/pipeline/build_grid_board.py` (novo):** `grid_board.glb` paramétrico **7×7 exato** (`1.404×0.050×1.404 m`, `2.180` tris, **`107.8 KB`**).
+- **Pendência residual única:** `fan.glb` (grade fina facetada após `weld` + decimação; `mov_*` de `ball_start`/`fan` ainda como EMPTYs).
+- **Gates:** `npm run build` OK (`561 ms`), `npm run typecheck` OK, `npm test` **60/60**, `npm run test:browser` **2/2 E2E**, `cellmode check` limpo. Zero uso do `gpu-casa`. Contratos (`specs/`) e níveis (`levels/`) inalterados.
+
+## P6 — Revisão dos 12 GLBs via ComfyUI (`gpu-casa`) + Blender 5.3.1 (✔ concluída)
+
+- **Lote v2 no `gpu-casa` (VERIFIED):** reserva `v-22-1797886839` (`gpus: [0,1]`, `modo: comfy`), depois **restaurado para `modo-llm`** (`:8310`, `ativas: []`) e reserva liberada. Backups preservados em `assets/pipeline/inputs_v1/` e `assets/pipeline/glb_v1/`.
+- **9 imagens FLUX 3 Klein + 9 GLBs TRELLIS.2 regerados** (0 erros; re-rolls em `funnel` e `goal`).
+- **`assets/pipeline/blender_to_asset.py` corrigido:** preservação de texturas PBR embutidas (`TEX_IMAGE`), conversão de `FOOTPRINT` Y-up→Z-up e rotação `+90°` de peças lineares, proteção contra fragmentação `mov_extra_*` (EMPTYs `mov_*` em malhas monolíticas) e auto-enquadramento de thumbnail/luzes.
+- **12/12 GLBs re-exportados em `public/assets/glb/`** (`pbr_images: 3`, `mov_extras: 0`, `bridge` e `curved_track` e `transparent_tube` e `ball_start` e `spring_launcher` e `slope_track` abertos!).
+- **Pendências honestas documentadas em `docs/P6-revisao-glbs.md`:** tampa na saída do cotovelo de `funnel`, barra fina frontal em `goal`, `grid_board` 8×8 clampado em `0.40 m`, artefatos de decimação em `fan`/`straight_track`/`grid_board`, compressão de texturas 4K→1K (`16.6–47.1 MB` cada) e segmentação manual de `mov_*`.
+- **Gates:** `npm run build` OK (461 ms), `npm run typecheck` OK, `npm test` **60/60**, `cellmode check` limpo. Contratos (`specs/`) e níveis (`levels/`) inalterados.
+
+## P6 — Calibração do funil vs. trajetória real (✔ concluída)
+
+- **5 causas raiz corrigidas (VERIFIED):**
+  1. `plate.resetForces(true)` chamado a cada tick em `src/physics/spring-body.ts` (corrige persistência de `addForce` no Rapier 0.21 que causava super-aceleração de `7,437 m/s`).
+  2. Placa dinâmica extraída para `src/physics/spring-body.ts` com `anchor` rotacionado no eixo de lançamento, `RAPIER.JointData.prismatic` (curso `[-compression, 0]`) e `gravityScale(0)`.
+  3. `SPRING_ETA` restaurado para `0.75` e `PLATE_MASS` ajustado para `0.001 kg` em `src/mechanisms/spring.ts` (`m_bola / (m_bola + m_placa) = 0,75`, corrigindo `U-04`).
+  4. `springCradle()` em `src/domain/geometry.ts` com rasgo central livre e trava frontal cinemática; `challenge1Solution` restaurada ao layout exato de `levels/level_001_fixture_draft.json` (célula 4 vazia, lançador em `(3,3)` h=3, `30°`).
+  5. `funnelCone()` em `src/domain/geometry.ts` com saída `+X` desobstruída (`y = 0,055..0,105`), anteparo traseiro em `-X` e calha inclinada contínua até `port_out_e` (`+0,10; y = 0,030`).
+- **Verificação:** `npm run build` OK (929 ms); `npm run typecheck` OK; `npm test` **60/60** (`L-01` 10× determinístico `solved@354`, `v0 = 1,6527 m/s`, `dwell = 60`; `P-04` estritamente crescente `0,8388 < 1,1711 < 1,4048 m`; `L-02/L-03` falham; `P-07` reset idêntico); `npm run test:browser` **2/2** E2E Chromium OK.
+- **Documentação:** `docs/P6-calibracao-funil.md` atualizado. **Status:** 🔵 aguardando aceite explícito de Hudson para encerrar (`✔ done`). Contratos (`specs/`) e níveis (`levels/`) inalterados.
 
 ## P6 — Calibração das capturas que falham (em avaliação)
 
@@ -39,7 +91,8 @@
 - Criado `docs/P6.md`: critérios P6, lista das 12 famílias (imagem/preset/destino), roteiro do batch por máquina com estimativas de tempo/custo (amd-r9700 ~35–40 min / ~70–160 créditos; colab L4 ~35–45 min / ~2 unidades), regra de parada (stop/soltar conferido), limites de gasto/tempo e lacunas técnicas.
 - **LIMITAÇÃO P6:** as 12 imagens de entrada NÃO foram geradas — a ferramenta de geração de imagem local falhou com "Invalid credential" (provedor `opencode/muse-image-2.0`) nas 12 tentativas. **Roteiro de geração remota preparado** (escolha de Hudson): `assets/pipeline/gerar_imagens_flux.py` (140 linhas, sintaxe OK) com os 12 prompts, o grafo ComfyUI fiel do FLUX 3 Klein destilado (1024×1024, 16 passos, cfg 1.0, sampler `er_sde`; pesos `flux3-image-klein-bf16`/`qwen3vl_4b_bf16`/`flux2-vae`, gated por `HF_TOKEN`), destino `assets/pipeline/inputs/<asset_id>.png` e fluxo de download/stop. Máquinas: amd-r9700 (depois das 16h de 21/12, ~10 min, ~20–40 créditos) → colab L4 (pago, ~15 min, ~0,7 unidade). A referência artística entra como descrição de estilo no prompt (grafo FLUX é t2i puro). **Nenhum servidor tocado; disparo só com o "sim" do Hudson.**
 - **DISPARO P6 (21/12) — 12/12 imagens GERADAS:** Hudson autorizou; caminho CLI do Colab (`HUGGING_FACE_KEY` do `.env` injetado via `--env`, nunca impresso). 1ª tentativa falhou no `drive.mount()` (ValueError; colab exec não monta o Drive) → parada honesta + stop conferido. Correção legítima: script usa disco local `/content/p6` em vez do Drive. 2ª tentativa (~18:32): baixou pesos gated do FLUX (~20,3 GB), instalou ComfyUI v0.49.2, gerou as **12 imagens 1024×1024** na L4 (~15–27 s cada) e baixou via `colab download` para `assets/pipeline/inputs/<asset_id>.png` (**12/12**). Stop conferido: `Active assignments: 0`, saldo 586,63 (gasto real **0,28 unidades**). Correção: notebook-4070 está LIVRE/pronta (parada = estado normal; liga sob demanda por `modos-4070\`), alternativa de rascunho 3D.
-- **BATCH GLB P6 (21/12 ~16:05–19:40) — 12/12 GLBs GERADOS na amd-r9700:** Hudson autorizou ("Sim, disparar batch GLB") e confirmou aguardar até as 16h (fim da manutenção). Via `amd-hub/run.py` (AMD_TOKEN lido do `.env` internamente, nunca impresso): `start 60` (runtime_minutes 60) → ComfyUI TRELLIS.2 → preset aprovado (structure 32/upsample 1024/8 passos/remesh 768/decimate 1.5M) → **12/12 GLBs** (`p6_<asset_id>_00001_.glb`, 5–260 s/objeto; o `fan` estourou o loop de espera mas gerou com success) → download via `run.py get` (caminho relativo) para `assets/pipeline/glb/<asset_id>.glb` (**12/12**, 68–110 MB cada). **Stop CONFERIDO:** `run.py stop` → `stop: 204`, `VERIFIED stopped: servers = {}`. Créditos AMD: **UNKNOWN** (run.py env não lê o saldo). Próximo passo (não executado sem o sim): passo Blender paramétrico (`blender_to_asset.py`) para portas/pivôs/orçamento de tris + thumbnails; equivalência física/benchmark depende de teste em game engine. **P7 não inicia.** specs/, levels/, src/, tests/ intactos.
+- **BATCH GLB P6 (21/12 ~16:05–19:40) — 12/12 GLBs GERADOS na amd-r9700:** Hudson autorizou ("Sim, disparar batch GLB") e confirmou aguardar até as 16h (fim da manutenção). Via `amd-hub/run.py` (AMD_TOKEN lido do `.env` internamente, nunca impresso): `start 60` (runtime_minutes 60) → ComfyUI TRELLIS.2 → preset aprovado (structure 32/upsample 1024/8 passos/remesh 768/decimate 1.5M) → **12/12 GLBs** (`p6_<asset_id>_00001_.glb`, 5–260 s/objeto; o `fan` estourou o loop de espera mas gerou com success) → download via `run.py get` (caminho relativo) para `assets/pipeline/glb/<asset_id>.glb` (**12/12**, 68–110 MB cada). **Stop CONFERIDO:** `run.py stop` → `stop: 204`, `VERIFIED stopped: servers = {}`. Créditos AMD: **UNKNOWN** (run.py env não lê o saldo). **P7 não inicia.** specs/, levels/, src/, tests/ intactos.
+- **PASSO BLENDER P6 (21/12, Blender 5.3.1 local) — 12/12 GLBs jogáveis + thumbnails + metadata:** Hudson autorizou ("Passo Blender"). Rodado headless via CLI (sem MCP do Blender; MCP de resources vazio). Blender local 5.3.1 (script escrito para 4.5 LTS da AMD); corrigi 2 bugs de API/comportamento sem alterar a lógica (render_thumbnail: Camera/Light via `bpy.data.objects.new`; caminhos absolutos no render/export/metadata). **12/12 GLBs jogáveis** (`public/assets/glb/<id>.glb`, decimados 3.999 tris simples / 12.000 mecanismo), **12/12 thumbnails** 1:1 512 px (`public/assets/thumbnails/<id>.png`), **12/12 metadata** (`assets/metadata/<id>.json`). Portas/marcadores EMPTYs presentes em todos. **Passivos limpos** (2–4 nodes, sem mov_extra). **Mecanismos com separação mov_* falvida** (ball_start 5.054, spring_launcher 10.323, fan 11.942 fragmentos `mov_extra_*`; nós mov_ok corretos presentes mas acompanhados de fragmentos → limpeza manual pendente; limitation documentada, lacuna 2). **Equivalência física/benchmark: PENDENTE** (teste em game engine, P6 exige). Próximo passo (aguardando sim): limpeza manual dos mov_* nos 3 mecanismos. **P7 não inicia; nenhum servidor GPU tocado neste passo.**
 - **LIMITAÇÃO P6:** `blender_to_asset.py` tem ~237 linhas (acima do teto "~200" do AGENTS.md); corpo denso sem dead code, redução exigiria cortar funcionalidade. Registrado como desvio honesto.
 - P4 pausada (⏸) aguardando aceite de Hudson. `specs/`, `levels/`, `src/`, `tests/` inalterados. P0–P4 estáveis. [Evidência de P6](docs/P6.md).
 

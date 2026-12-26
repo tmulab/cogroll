@@ -68,9 +68,17 @@ output { font-weight: 600; }
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 0.1rem;
+  gap: 0.2rem;
   min-width: 5rem;
-  padding: 0.4rem 0.7rem;
+  padding: 0.4rem 0.6rem;
+}
+.inv-thumb {
+  width: 2.75rem;
+  height: 2.75rem;
+  object-fit: contain;
+  border-radius: 0.25rem;
+  background: #e8e2d8;
+  display: block;
 }
 .inv-item .count {
   font-size: 0.78rem;
@@ -92,7 +100,7 @@ output { font-weight: 600; }
   cursor: pointer;
 }
 #import:focus-visible + * { outline: 3px solid var(--ink); outline-offset: 3px; }
-#level-select {
+#level-select, #camera-select {
   font: inherit;
   min-height: 2.6rem;
   border: 1px solid var(--line);
@@ -101,6 +109,17 @@ output { font-weight: 600; }
   color: var(--ink);
   padding-inline: 0.5rem;
 }
+#toggle-sound[aria-pressed="true"], #toggle-motion[aria-pressed="true"] {
+  border-color: var(--signal);
+  box-shadow: inset 0 -3px var(--signal);
+}
+[data-reduced-motion="true"] *,
+[data-reduced-motion="true"] *::before,
+[data-reduced-motion="true"] *::after {
+  transition: none !important;
+  animation: none !important;
+}
+[data-reduced-motion="true"] canvas { filter: none; }
 @media (max-width: 48rem) {
   .commands { margin-left: 0; }
   button { padding-inline: 0.7rem; }
