@@ -115,12 +115,16 @@ export class Editor {
   private readonly fixed: Piece[];
   private readonly inventory: InventorySlot[];
   private readonly rules: Rules;
+  // Modo autoria (P8): o autor posiciona peças fixas (inclusive ball_start/goal/funnel,
+  // placeable=false no catálogo) sem limite de inventário.
+  private readonly authoring: boolean;
 
-  constructor(board: Board, fixed: Piece[], inventory: InventorySlot[], rules: Rules) {
+  constructor(board: Board, fixed: Piece[], inventory: InventorySlot[], rules: Rules, authoring = false) {
     this.board = board;
     this.fixed = fixed;
     this.inventory = inventory;
     this.rules = rules;
+    this.authoring = authoring;
   }
 
   get pieces(): Piece[] { return this.placed.map(clone); }
@@ -130,8 +134,11 @@ export class Editor {
   private push() { this.undoStack.push(this.placed.map(clone)); this.redoStack = []; }
 
   place(assetId: string, cell: { c: number; r: number }, anchorHeightSteps = 0, yaw = 0): PlacementResult {
-    if (!CATALOG[assetId]?.placeable) return { ok: false, reasons: ['Peça não faz parte do inventário.'] };
-    if (this.available(assetId) <= 0) return { ok: false, reasons: ['Quantidade esgotada no inventário.'] };
+    if (!CATALOG[assetId]) return { ok: false, reasons: ['Peça não faz parte do inventário.'] };
+    if (!this.authoring) {
+      if (!CATALOG[assetId].placeable) return { ok: false, reasons: ['Peça não faz parte do inventário.'] };
+      if (this.available(assetId) <= 0) return { ok: false, reasons: ['Quantidade esgotada no inventário.'] };
+    }
     const piece: Piece = { id: `piece_${this.nextId++}`, assetId, cell, anchorHeightSteps, yawQuarterTurns: yaw, params: {} };
     const result = validatePlacement(piece, [...this.fixed, ...this.placed], this.board, this.rules);
     if (!result.ok) return result;

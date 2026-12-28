@@ -19,6 +19,8 @@
         <div id="inventory" role="toolbar" aria-label="Inventário de peças"></div>
         <div class="commands">
           <select id="level-select" aria-label="Selecionar nível"></select>
+          <button id="new-level" type="button">Novo nível</button>
+          <button id="edit-level" type="button" hidden>Editar nível</button>
           <select id="camera-select" aria-label="Preset de câmera">
             <option value="iso">Câmera 3/4</option>
             <option value="top">Câmera Topo</option>
@@ -39,6 +41,17 @@
             <input id="import" type="file" accept="application/json" aria-label="Importar nível JSON" />
           </label>
           <button id="frame" disabled>Enquadrar tabuleiro</button>
+        </div>
+        <div id="authoring-panel" hidden>
+          <form id="nl-form" aria-label="Criar novo nível">
+            <label>Id <input id="nl-id" type="text" autocomplete="off" required /></label>
+            <label>Título <input id="nl-title" type="text" maxlength="120" required /></label>
+            <label>Objetivo <input id="nl-objective" type="text" maxlength="500" required /></label>
+            <label>Colunas <input id="nl-cols" type="number" min="3" max="20" value="7" required /></label>
+            <label>Linhas <input id="nl-rows" type="number" min="3" max="20" value="7" required /></label>
+            <button id="nl-create" type="submit">Criar</button>
+            <button id="nl-cancel" type="button">Cancelar</button>
+          </form>
         </div>
       </nav>
       <footer>

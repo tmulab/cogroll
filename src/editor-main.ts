@@ -8,6 +8,10 @@ import { isSandboxLevel, sandboxLevel } from './levels/sandbox.ts';
 import { tutorialLevel } from './levels/tutorial.ts';
 import { windLevel } from './levels/wind.ts';
 import { exportAssembly, exportLevel, importAssembly, loadLocal, saveLocal } from './persistence/save.ts';
+import {
+  assembleLevel, authoringInventory, AUTHORING_ASSET_IDS, buildDraftLevel, listCustomLevels,
+  sanitizeLevelId, saveCustomLevel,
+} from './persistence/custom-levels.ts';
 import { createSceneSession, spawnPoint, type SceneSnapshot } from './physics/scene.ts';
 import { DT } from './physics/world.ts';
 import { CAMERA_ORDER } from './render/camera.ts';
@@ -20,12 +24,19 @@ import {
   applyReducedMotion, createSoundFeedback, loadPreferences, savePreferences, type CameraPreset,
 } from './ui/preferences.ts';
 
-const LEVELS: Record<string, LevelDocument> = {
+// Níveis embutidos no código + níveis custom do localStorage (P8 autoria). Os custom
+// são carregados antes de resolveLevelParam para que ?level=<custom-id> funcione no boot.
+const BUILT_IN_LEVELS: Record<string, LevelDocument> = {
   tutorial_0: tutorialLevel,
   level_001: challenge1Level,
   wind_001: windLevel,
   sandbox_free: sandboxLevel,
 };
+const LEVELS: Record<string, LevelDocument> = { ...BUILT_IN_LEVELS };
+for (const level of listCustomLevels()) LEVELS[level.id] = level;
+
+const isBuiltInLevel = (id: string) => id in BUILT_IN_LEVELS;
+const isCustomLevel = (id: string) => !isBuiltInLevel(id);
 
 function resolveLevelParam(): string {
   const requested = new URLSearchParams(window.location.search).get('level');
@@ -50,6 +61,9 @@ let lastCell: { c: number; r: number } | null = null;
 let cursorCell: { c: number; r: number } | null = null;
 let ghostYaw = 0;
 let mode: EditorMode = 'editing';
+// Modo autoria (P8): o editor cria/edita um nível custom — peças posicionadas viram
+// fixedPieces ao publicar; o nível não existe em LEVELS até ser salvo.
+let authoring = false;
 let session: Awaited<ReturnType<typeof createSceneSession>> | null = null;
 let raf = 0;
 let accumulated = 0;
@@ -59,6 +73,7 @@ let previous: SceneSnapshot;
 
 const status = createStatusFlash(el.output, () => mode);
 const others = () => [...currentScene.fixedPieces, ...editor.pieces];
+const inventoryAssetIds = () => (authoring ? AUTHORING_ASSET_IDS : PLACEABLE_IDS);
 
 function clearGhost() { view.setGhost(null, null, ghostYaw, 0, false); }
 
@@ -73,9 +88,13 @@ function showGhostAt(cell: { c: number; r: number } | null) {
 
 function refresh() {
   view.sync(currentScene.fixedPieces, editor.pieces, mode === 'editing' ? selectedPiece : null);
-  updateInventory(el.inventory, mode, selectedAsset, id => editor.available(id));
+  updateInventory(el.inventory, mode, selectedAsset, id => editor.available(id), inventoryAssetIds());
   el.objective.textContent = `${currentLevel.title} · ${currentLevel.objective}`;
-  el.levelSelect.value = currentLevel.id;
+  // No modo autoria o rascunho ainda não está no seletor; mantém a seleção anterior.
+  if (!authoring) el.levelSelect.value = currentLevel.id;
+  el.save.textContent = authoring ? 'Salvar nível' : 'Salvar';
+  el.newLevel.hidden = authoring;
+  el.editLevel.hidden = authoring || mode !== 'editing' || !isCustomLevel(currentLevel.id);
   el.undo.disabled = mode !== 'editing' || !editor.canUndo();
   el.redo.disabled = mode !== 'editing' || !editor.canRedo();
   el.rotate.disabled = mode !== 'editing' || (!selectedPiece && !selectedAsset);
@@ -184,6 +203,8 @@ function backToEditing() { cancelAnimationFrame(raf); session?.dispose(); sessio
 function switchLevel(levelId: string, overridePlaced?: Piece[]) {
   if (!(levelId in LEVELS)) return;
   cancelAnimationFrame(raf); session?.dispose(); session = null;
+  authoring = false;
+  el.authoringPanel.hidden = true;
   currentLevel = LEVELS[levelId]!;
   currentScene = toSceneDocument(currentLevel);
   editor = new Editor(currentScene.board, currentScene.fixedPieces, currentScene.inventory, currentScene.rules);
@@ -191,7 +212,62 @@ function switchLevel(levelId: string, overridePlaced?: Piece[]) {
   for (const p of toRestore) editor.place(p.assetId, p.cell, p.anchorHeightSteps, p.yawQuarterTurns);
   selectedAsset = null; selectedPiece = null; lastCell = null; cursorCell = null; view.setCursor(null);
   ghostYaw = 0; mode = 'editing';
+  rebuildInventoryPanel();
   refresh();
+}
+
+function rebuildInventoryPanel() {
+  buildInventory(el.inventory, assetId => {
+    if (mode !== 'editing') return;
+    selectedAsset = selectedAsset === assetId ? null : assetId;
+    selectedPiece = null; ghostYaw = 0;
+    if (!selectedAsset) clearGhost();
+    refresh();
+  }, inventoryAssetIds());
+}
+
+function rebuildLevelSelect() {
+  buildLevelSelect(el.levelSelect, Object.values(LEVELS).map(l => ({ id: l.id, title: l.title })), id => switchLevel(id));
+  if (!authoring) el.levelSelect.value = currentLevel.id;
+}
+
+// Entra no modo autoria (P8): o nível vira rascunho editável. As fixedPieces do nível
+// são recarregadas como peças posicionadas (ids regenerados; o goal é rederivado por
+// assetId ao publicar). O inventário vira sintético (10 assets × 99) para o painel.
+function enterAuthoring(level: LevelDocument, pieces: Piece[]) {
+  cancelAnimationFrame(raf); session?.dispose(); session = null;
+  currentLevel = level;
+  currentScene = { ...toSceneDocument(level), fixedPieces: [] };
+  editor = new Editor(currentScene.board, [], authoringInventory(), currentScene.rules, true);
+  for (const p of pieces) editor.place(p.assetId, p.cell, p.anchorHeightSteps, p.yawQuarterTurns);
+  authoring = true;
+  mode = 'editing';
+  selectedAsset = null; selectedPiece = null; lastCell = null; cursorCell = null; view.setCursor(null);
+  ghostYaw = 0;
+  el.authoringPanel.hidden = true;
+  rebuildInventoryPanel();
+  refresh();
+}
+
+// Publica o nível em autoria: monta a partir das peças posicionadas, roda o smoke
+// (o mundo constrói sem erro) e só então grava no localStorage + seletor.
+// Finish line P8: publicação local só após teste.
+async function saveAuthoringLevel() {
+  const result = assembleLevel(currentLevel, editor.pieces);
+  if (!result.ok) { status.flash(result.errors[0] ?? 'Nível inválido.'); return; }
+  try {
+    const smoke = await createSceneSession(toSceneDocument(result.level), []);
+    smoke.dispose();
+  } catch (e) {
+    status.flash(`Smoke falhou — o mundo não construiu: ${e}`);
+    return;
+  }
+  const saved = saveCustomLevel(result.level);
+  if (!saved.ok) { status.flash(`Falha ao salvar: ${saved.error}`); return; }
+  LEVELS[result.level.id] = result.level;
+  rebuildLevelSelect();
+  switchLevel(result.level.id);
+  status.flash(`Nível publicado: ${result.level.title}`);
 }
 
 function doExport() {
@@ -223,14 +299,8 @@ function doImport(file: File) {
   reader.readAsText(file);
 }
 
-buildInventory(el.inventory, assetId => {
-  if (mode !== 'editing') return;
-  selectedAsset = selectedAsset === assetId ? null : assetId;
-  selectedPiece = null; ghostYaw = 0;
-  if (!selectedAsset) clearGhost();
-  refresh();
-});
-buildLevelSelect(el.levelSelect, Object.values(LEVELS).map(l => ({ id: l.id, title: l.title })), id => switchLevel(id));
+rebuildInventoryPanel();
+rebuildLevelSelect();
 
 el.canvas.addEventListener('pointermove', e => showGhostAt(view.cellAt(e.clientX, e.clientY)));
 el.canvas.addEventListener('pointerleave', () => { lastCell = null; clearGhost(); });
@@ -276,8 +346,41 @@ el.rotate.addEventListener('click', rotateSelected);
 el.remove.addEventListener('click', removeSelected);
 el.frame.addEventListener('click', view.frame);
 el.save.addEventListener('click', () => {
+  if (authoring) { void saveAuthoringLevel(); return; }
   const r = saveLocal(currentLevel, editor.pieces);
   status.flash(r.ok ? 'Montagem salva localmente.' : `Falha ao salvar: ${r.error}`);
+});
+el.newLevel.addEventListener('click', () => {
+  if (mode !== 'editing' || authoring) return;
+  el.authoringPanel.hidden = false;
+  el.nlId.value = '';
+  el.nlTitle.value = '';
+  el.nlObjective.value = '';
+  el.nlCols.value = '7';
+  el.nlRows.value = '7';
+  el.nlId.focus();
+});
+el.nlCancel.addEventListener('click', () => { el.authoringPanel.hidden = true; });
+el.nlForm.addEventListener('submit', e => {
+  e.preventDefault();
+  const id = sanitizeLevelId(el.nlId.value);
+  const title = el.nlTitle.value.trim();
+  const objective = el.nlObjective.value.trim();
+  const cols = Number(el.nlCols.value);
+  const rows = Number(el.nlRows.value);
+  if (!id || !title || !objective) { status.flash('Preencha id, título e objetivo.'); return; }
+  if (id in LEVELS) { status.flash(`Id já existe: ${id}`); return; }
+  if (!Number.isInteger(cols) || cols < 3 || cols > 20 || !Number.isInteger(rows) || rows < 3 || rows > 20) {
+    status.flash('Colunas e linhas: inteiros entre 3 e 20.');
+    return;
+  }
+  enterAuthoring(buildDraftLevel({ id, title, objective, cols, rows }), []);
+  status.flash('Modo autoria: posicione ball_start, as peças e a goal; depois use "Salvar nível". Trocar de nível descarta.');
+});
+el.editLevel.addEventListener('click', () => {
+  if (mode !== 'editing' || authoring || !isCustomLevel(currentLevel.id)) return;
+  enterAuthoring(currentLevel, currentLevel.fixedPieces);
+  status.flash('Modo autoria: edite as peças e use "Salvar nível" para sobrescrever.');
 });
 el.export.addEventListener('click', doExport);
 el.import.addEventListener('change', () => { const f = el.import.files?.[0]; if (f) doImport(f); el.import.value = ''; });
@@ -299,6 +402,7 @@ try { refresh(); el.frame.disabled = false; } catch (error) {
   project: (c: number, r: number) => view.project(c, r),
   pieces: () => editor.pieces,
   mode: () => mode,
+  authoring: () => authoring,
   level: () => currentLevel.id,
   loadedAssets: () => view.loadedAssets(),
   renderInfo: () => view.renderInfo(),

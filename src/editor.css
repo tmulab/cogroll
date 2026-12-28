@@ -120,6 +120,34 @@ output { font-weight: 600; }
   animation: none !important;
 }
 [data-reduced-motion="true"] canvas { filter: none; }
+#authoring-panel { flex-basis: 100%; }
+#nl-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 0.5rem;
+  padding: 0.65rem;
+  border: 1px solid var(--line);
+  border-radius: 0.35rem;
+}
+#nl-form label {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  font-weight: 600;
+}
+#nl-form input {
+  font: inherit;
+  min-height: 2.6rem;
+  border: 1px solid var(--line);
+  border-radius: 0.35rem;
+  background: transparent;
+  color: var(--ink);
+  padding-inline: 0.5rem;
+}
+#nl-id, #nl-title { min-width: 9rem; }
+#nl-objective { min-width: 14rem; flex: 1; }
+#nl-cols, #nl-rows { width: 4.5rem; }
 @media (max-width: 48rem) {
   .commands { margin-left: 0; }
   button { padding-inline: 0.7rem; }

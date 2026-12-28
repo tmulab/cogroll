@@ -33,6 +33,17 @@ export function queryEditorElements() {
     cameraSelect: document.querySelector<HTMLSelectElement>('#camera-select')!,
     toggleSound: document.querySelector<HTMLButtonElement>('#toggle-sound')!,
     toggleMotion: document.querySelector<HTMLButtonElement>('#toggle-motion')!,
+    newLevel: document.querySelector<HTMLButtonElement>('#new-level')!,
+    editLevel: document.querySelector<HTMLButtonElement>('#edit-level')!,
+    authoringPanel: document.querySelector<HTMLDivElement>('#authoring-panel')!,
+    nlForm: document.querySelector<HTMLFormElement>('#nl-form')!,
+    nlId: document.querySelector<HTMLInputElement>('#nl-id')!,
+    nlTitle: document.querySelector<HTMLInputElement>('#nl-title')!,
+    nlObjective: document.querySelector<HTMLInputElement>('#nl-objective')!,
+    nlCols: document.querySelector<HTMLInputElement>('#nl-cols')!,
+    nlRows: document.querySelector<HTMLInputElement>('#nl-rows')!,
+    nlCreate: document.querySelector<HTMLButtonElement>('#nl-create')!,
+    nlCancel: document.querySelector<HTMLButtonElement>('#nl-cancel')!,
   };
 }
 
@@ -47,8 +58,13 @@ export function updatePreferenceButtons(
   el.toggleMotion.textContent = prefs.reducedMotion ? 'Movimento: reduzido' : 'Movimento: normal';
 }
 
-export function buildInventory(container: HTMLDivElement, onSelect: (assetId: string) => void) {
-  for (const assetId of PLACEABLE_IDS) {
+export function buildInventory(
+  container: HTMLDivElement,
+  onSelect: (assetId: string) => void,
+  assetIds: readonly string[] = PLACEABLE_IDS,
+) {
+  container.replaceChildren();
+  for (const assetId of assetIds) {
     const button = document.createElement('button');
     button.className = 'inv-item';
     button.dataset.asset = assetId;
@@ -60,13 +76,19 @@ export function buildInventory(container: HTMLDivElement, onSelect: (assetId: st
 }
 
 export function buildLevelSelect(select: HTMLSelectElement, levels: Array<{ id: string; title: string }>, onChange: (id: string) => void) {
+  select.replaceChildren();
   for (const level of levels) {
     const option = document.createElement('option');
     option.value = level.id;
     option.textContent = level.title;
     select.appendChild(option);
   }
-  select.addEventListener('change', () => onChange(select.value));
+  // O listener é registrado uma única vez; reconstruir a lista (novos níveis custom)
+  // não duplica o handler.
+  if (select.dataset.levelSelectBound !== 'true') {
+    select.dataset.levelSelectBound = 'true';
+    select.addEventListener('change', () => onChange(select.value));
+  }
 }
 
 export function updateInventory(
@@ -74,8 +96,9 @@ export function updateInventory(
   mode: EditorMode,
   selectedAsset: string | null,
   available: (assetId: string) => number,
+  assetIds: readonly string[] = PLACEABLE_IDS,
 ) {
-  for (const assetId of PLACEABLE_IDS) {
+  for (const assetId of assetIds) {
     const remaining = available(assetId);
     const item = container.querySelector<HTMLButtonElement>(`[data-asset="${assetId}"]`);
     if (!item) continue;
