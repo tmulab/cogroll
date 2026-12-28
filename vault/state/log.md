@@ -259,3 +259,11 @@ never ran, and inventing one would be fiction in an append-only record.
 **Decisions:** —
 **Build:** VERIFIED: build 634ms (109 módulos), typecheck 0 erros; npm test 76/76 (12 novos p8-autoria); npm run test:browser 3/3 E2E (bootstrap, editor, p8-autoria); cellmode check limpo.
 **Next step:** —
+
+---
+## 2026-12-28 14:09 · Cell: p8-parametros-peca
+**Status:** ✔
+**Facts:** VERIFIED: Hudson aceitou p8-parametros-peca em 28/12/2026 (Aceitar parâmetros). Painel de parâmetros por peça: spring_launcher (springK 5-45 N/m, compression 0.01-0.04 m, angleDeg 15-60) e fan (airSpeed 0-8 m/s, nozzleYawOffsetDeg +/-45), specs derivadas de spring.ts/wind.ts (fonte única); parameterLocks read-only; clamp dentro da faixa; física consome piece.params sem alteração (springParams/fanParams). GAP CORRGIDO: boot não restaurava montagem salva (loadLocal só em switchLevel) — reload descartava peças; agora init restaura loadLocal(currentLevel) com params. Params persistem em save+reload, export/import e autoria. Gates: build 807ms, typecheck 0 erros, npm test 84/84 (8 novos em p8-parametros.test.ts), test:browser 4/4 E2E (novo p8-parametros.ts), cellmode check limpo. Evidências: docs/P8-parametros-peca.md. Commit abfcd5c. specs/, levels/, src/levels/ intactos.
+**Decisions:** —
+**Build:** VERIFIED: build 807ms, typecheck 0 erros; npm test 84/84 (8 novos p8-parametros); npm run test:browser 4/4 E2E (novo p8-parametros.ts); cellmode check limpo.
+**Next step:** —

@@ -21,6 +21,7 @@ import {
   queryEditorElements, updateInventory, updatePreferenceButtons, type EditorMode,
 } from './ui/editor-dom.ts';
 import { paramSpecs } from './domain/params.ts';
+import { hasSolution, solutionPieces } from './domain/solutions.ts';
 import {
   applyReducedMotion, createSoundFeedback, loadPreferences, savePreferences, type CameraPreset,
 } from './ui/preferences.ts';
@@ -104,6 +105,8 @@ function refresh() {
   el.remove.disabled = mode !== 'editing' || !selectedPiece;
   el.reset.disabled = mode === 'editing';
   el.run.disabled = mode === 'solved' || mode === 'failed';
+  el.prove.disabled = mode !== 'editing' || authoring;
+  el.proveFixture.hidden = mode !== 'editing' || authoring || !hasSolution(currentLevel.id);
   el.run.textContent = mode === 'running' ? 'Pausar' : mode === 'paused' ? 'Continuar' : 'Executar';
   const sandboxDone = isSandboxLevel(currentLevel.id) && mode === 'failed';
   status.set(sandboxDone ? 'Simulação concluída na oficina livre — ajuste e teste de novo' : EDITOR_STATUS[mode]);
@@ -297,6 +300,32 @@ async function saveAuthoringLevel() {
   status.flash(`Nível publicado: ${result.level.title}`);
 }
 
+// Prova de solução headless (P8): roda a montagem (ou a fixture do nível) até o fim
+// e reporta evidência (tick, fase, velocidade, posição) sem renderizar. Desabilitada
+// em autoria — o rascunho ainda não tem goal pieceId válido para provar.
+async function proveAssembly(placed: Piece[], label: string) {
+  if (mode !== 'editing' || authoring) return;
+  status.flash('Provando solução…');
+  try {
+    const session = await createSceneSession(currentScene, placed);
+    session.run();
+    let guard = 0;
+    while (session.snapshot().phase === 'running' && guard < 7200) { session.step(); guard++; }
+    const end = session.snapshot();
+    session.dispose();
+    el.parameters.textContent = `Prova (${label}): tick ${end.tick} · v ${end.speed.toFixed(3)} m/s · x ${end.position.x.toFixed(3)} m`;
+    if (end.phase === 'solved') {
+      status.flash(`Solução provada — ${label}: capturada no tick ${end.tick}`);
+    } else if (end.phase === 'running') {
+      status.flash(`Prova inconclusiva — ${label}: limite de simulação no tick ${end.tick}`);
+    } else {
+      status.flash(`Sem solução — ${label}: fase ${end.phase} no tick ${end.tick}`);
+    }
+  } catch (e) {
+    status.flash(`Prova falhou: ${e}`);
+  }
+}
+
 function doExport() {
   const isAssembly = editor.pieces.length > 0 || isSandboxLevel(currentLevel.id);
   const json = isAssembly ? exportAssembly(currentLevel, editor.pieces) : exportLevel(currentLevel);
@@ -366,6 +395,11 @@ el.canvas.addEventListener('keydown', e => {
 });
 
 el.run.addEventListener('click', () => (mode === 'running' || mode === 'paused' ? pauseOrResume() : void execute()));
+el.prove.addEventListener('click', () => { void proveAssembly(editor.pieces, 'montagem atual'); });
+el.proveFixture.addEventListener('click', () => {
+  if (!hasSolution(currentLevel.id)) return;
+  void proveAssembly(solutionPieces(currentLevel.id), `fixture de ${currentLevel.id}`);
+});
 el.reset.addEventListener('click', backToEditing);
 el.undo.addEventListener('click', () => { editor.undo(); selectedPiece = null; refresh(); });
 el.redo.addEventListener('click', () => { editor.redo(); selectedPiece = null; refresh(); });

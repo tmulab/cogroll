@@ -19,6 +19,8 @@ export function queryEditorElements() {
     output: document.querySelector('output')!,
     parameters: document.querySelector<HTMLElement>('#parameters')!,
     run: document.querySelector<HTMLButtonElement>('#run')!,
+    prove: document.querySelector<HTMLButtonElement>('#prove')!,
+    proveFixture: document.querySelector<HTMLButtonElement>('#prove-fixture')!,
     reset: document.querySelector<HTMLButtonElement>('#reset')!,
     undo: document.querySelector<HTMLButtonElement>('#undo')!,
     redo: document.querySelector<HTMLButtonElement>('#redo')!,
