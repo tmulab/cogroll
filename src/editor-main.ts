@@ -17,9 +17,10 @@ import { DT } from './physics/world.ts';
 import { CAMERA_ORDER } from './render/camera.ts';
 import { showEditor } from './render/editor.ts';
 import {
-  buildInventory, buildLevelSelect, createStatusFlash, EDITOR_STATUS, queryEditorElements,
-  updateInventory, updatePreferenceButtons, type EditorMode,
+  buildInventory, buildLevelSelect, buildParamPanel, createStatusFlash, EDITOR_STATUS,
+  queryEditorElements, updateInventory, updatePreferenceButtons, type EditorMode,
 } from './ui/editor-dom.ts';
+import { paramSpecs } from './domain/params.ts';
 import {
   applyReducedMotion, createSoundFeedback, loadPreferences, savePreferences, type CameraPreset,
 } from './ui/preferences.ts';
@@ -64,6 +65,8 @@ let mode: EditorMode = 'editing';
 // Modo autoria (P8): o editor cria/edita um nível custom — peças posicionadas viram
 // fixedPieces ao publicar; o nível não existe em LEVELS até ser salvo.
 let authoring = false;
+// Id da peça cuja o painel de parâmetros está montado (evita rebuild a cada tecla).
+let paramPanelPieceId: string | null = null;
 let session: Awaited<ReturnType<typeof createSceneSession>> | null = null;
 let raf = 0;
 let accumulated = 0;
@@ -105,6 +108,30 @@ function refresh() {
   const sandboxDone = isSandboxLevel(currentLevel.id) && mode === 'failed';
   status.set(sandboxDone ? 'Simulação concluída na oficina livre — ajuste e teste de novo' : EDITOR_STATUS[mode]);
   if (mode === 'editing') view.setBall(spawnPoint(others()));
+  updateParamPanel();
+}
+
+// Painel de parâmetros (P8): aparece quando a peça selecionada tem specs (mola/soprador).
+// Reconstrói o conteúdo só quando a peça selecionada muda; edições ao vivo vão para
+// editor.setParams e a simulação consome piece.params no próximo Executar.
+function updateParamPanel() {
+  const piece = mode === 'editing' && selectedPiece
+    ? editor.pieces.find(p => p.id === selectedPiece) ?? null
+    : null;
+  const specs = piece ? paramSpecs(piece.assetId) : [];
+  if (!piece || specs.length === 0) {
+    el.paramPanel.hidden = true;
+    paramPanelPieceId = null;
+    return;
+  }
+  el.paramPanel.hidden = false;
+  if (paramPanelPieceId !== piece.id) {
+    paramPanelPieceId = piece.id;
+    const pieceId = piece.id;
+    buildParamPanel(el.paramPanel, piece.assetId, piece.params, currentScene.rules.parameterLocks, (key, value) => {
+      if (editor.setParams(pieceId, { [key]: value })) refresh();
+    });
+  }
 }
 
 function setCamera(preset: CameraPreset) {
@@ -209,7 +236,7 @@ function switchLevel(levelId: string, overridePlaced?: Piece[]) {
   currentScene = toSceneDocument(currentLevel);
   editor = new Editor(currentScene.board, currentScene.fixedPieces, currentScene.inventory, currentScene.rules);
   const toRestore = overridePlaced ?? (() => { const s = loadLocal(currentLevel); return s.ok ? s.placed : []; })();
-  for (const p of toRestore) editor.place(p.assetId, p.cell, p.anchorHeightSteps, p.yawQuarterTurns);
+  for (const p of toRestore) editor.place(p.assetId, p.cell, p.anchorHeightSteps, p.yawQuarterTurns, p.params);
   selectedAsset = null; selectedPiece = null; lastCell = null; cursorCell = null; view.setCursor(null);
   ghostYaw = 0; mode = 'editing';
   rebuildInventoryPanel();
@@ -239,7 +266,7 @@ function enterAuthoring(level: LevelDocument, pieces: Piece[]) {
   currentLevel = level;
   currentScene = { ...toSceneDocument(level), fixedPieces: [] };
   editor = new Editor(currentScene.board, [], authoringInventory(), currentScene.rules, true);
-  for (const p of pieces) editor.place(p.assetId, p.cell, p.anchorHeightSteps, p.yawQuarterTurns);
+  for (const p of pieces) editor.place(p.assetId, p.cell, p.anchorHeightSteps, p.yawQuarterTurns, p.params);
   authoring = true;
   mode = 'editing';
   selectedAsset = null; selectedPiece = null; lastCell = null; cursorCell = null; view.setCursor(null);
@@ -394,7 +421,16 @@ el.toggleMotion.addEventListener('click', () => {
   savePreferences(prefs); updatePreferenceButtons(el, prefs);
 });
 
-try { refresh(); el.frame.disabled = false; } catch (error) {
+try {
+  // Restaura a montagem salva no boot (P8: montagem e parâmetros sobrevivem a reload —
+  // antes loadLocal só era chamado em switchLevel, então reload descartava a montagem).
+  const saved = loadLocal(currentLevel);
+  if (saved.ok) {
+    for (const p of saved.placed) editor.place(p.assetId, p.cell, p.anchorHeightSteps, p.yawQuarterTurns, p.params);
+  }
+  refresh();
+  el.frame.disabled = false;
+} catch (error) {
   status.set('Falha ao iniciar o editor. Verifique o suporte a WebGL 2 e WebAssembly.'); console.error(error);
 }
 

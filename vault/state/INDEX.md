@@ -20,4 +20,5 @@ Status: 📋 planned · 🔵 active (max ONE) · ⏸ paused · ✔ done.
 | [p6-acabamento-glbs-blender](cells/p6-acabamento-glbs-blender.md) | assets | ✔ | 2026-12-21 | — |
 | [p6-integracao-glb](cells/p6-integracao-glb.md) | render | ✔ | 2026-12-26 | — |
 | [p7-oficina-livre](cells/p7-oficina-livre.md) | p7 | ✔ | 2026-12-26 | — |
-| [p8-autoria-niveis](cells/p8-autoria-niveis.md) | editor | 🔵 | 2026-12-28 | desenhar o fluxo UI de Novo nível (formulário id/título/objetivo/board) em src/ui/editor-dom.ts e src/editor-main.ts |
+| [p8-autoria-niveis](cells/p8-autoria-niveis.md) | editor | ✔ | 2026-12-28 | — |
+| [p8-parametros-peca](cells/p8-parametros-peca.md) | editor | 🔵 | 2026-12-28 | desenhar e implementar o painel de parâmetros no editor (aparece ao selecionar peça com params; inputs com faixas de spring.ts/wind.ts; travados read-only) em editor.html + src/ui/editor-dom.ts + src/editor-main.ts |

@@ -251,3 +251,11 @@ never ran, and inventing one would be fiction in an append-only record.
 **Pack:** spend ceiling: nenhum custo extra · batches: none (op → 0) · requires-yes: mutar specs/ ou levels/ existentes · denied: GPU paga/AMD/Colab sem autorização; publicar fora do repositório; mudar mecânica sem revalidar níveis · max-active-cells: 2
 **Quality bar:** gates verdes (build/typecheck/test + E2E em UI); fixture por peça nova; docs/P8-*.md por célula; problemas não escondidos; sem overengineering
 **Planned cells:** p8-autoria-niveis, p8-parametros-peca, p8-prova-solucao, p8-novos-mecanismos
+
+---
+## 2026-12-28 13:59 · Cell: p8-autoria-niveis
+**Status:** ✔
+**Facts:** VERIFIED: Hudson aceitou p8-autoria-niveis em 28/12/2026 (Aceitar P8 autoria). Modo autoria no editor: formulário Novo nível (id/título/objetivo/board 3-20), inventário de 10 assets em autoria, Salvar nível com smoke (createSceneSession) antes de gravar em localStorage; níveis custom persistem entre reloads e ?level=<id> no boot; Editar nível recarrega fixedPieces como peças. Gates: build 634ms, typecheck 0 erros, npm test 76/76 (12 novos em p8-autoria.test.ts), test:browser 3/3 E2E (novo p8-autoria.ts), cellmode check limpo. Evidências: docs/P8-autoria-niveis.md. Commit 7bfbb7e. specs/, levels/, src/levels/ intactos. Limitações MVP documentadas: inventário publicado = [], teclas 1-7 só placeáveis, trocar de nível descarta rascunho.
+**Decisions:** —
+**Build:** VERIFIED: build 634ms (109 módulos), typecheck 0 erros; npm test 76/76 (12 novos p8-autoria); npm run test:browser 3/3 E2E (bootstrap, editor, p8-autoria); cellmode check limpo.
+**Next step:** —

@@ -133,13 +133,13 @@ export class Editor {
   available(assetId: string) { return availableInventory(assetId, this.placed, this.inventory); }
   private push() { this.undoStack.push(this.placed.map(clone)); this.redoStack = []; }
 
-  place(assetId: string, cell: { c: number; r: number }, anchorHeightSteps = 0, yaw = 0): PlacementResult {
+  place(assetId: string, cell: { c: number; r: number }, anchorHeightSteps = 0, yaw = 0, params: Record<string, unknown> = {}): PlacementResult {
     if (!CATALOG[assetId]) return { ok: false, reasons: ['Peça não faz parte do inventário.'] };
     if (!this.authoring) {
       if (!CATALOG[assetId].placeable) return { ok: false, reasons: ['Peça não faz parte do inventário.'] };
       if (this.available(assetId) <= 0) return { ok: false, reasons: ['Quantidade esgotada no inventário.'] };
     }
-    const piece: Piece = { id: `piece_${this.nextId++}`, assetId, cell, anchorHeightSteps, yawQuarterTurns: yaw, params: {} };
+    const piece: Piece = { id: `piece_${this.nextId++}`, assetId, cell, anchorHeightSteps, yawQuarterTurns: yaw, params: { ...params } };
     const result = validatePlacement(piece, [...this.fixed, ...this.placed], this.board, this.rules);
     if (!result.ok) return result;
     this.push();
@@ -177,6 +177,15 @@ export class Editor {
     if (index < 0) return false;
     this.push();
     this.placed.splice(index, 1);
+    return true;
+  }
+
+  // Ajuste de parâmetros de uma peça colocada (P8): merge em params. Sem push de undo —
+  // o undo continua cobrindo operações de posicionamento (place/move/rotate/remove).
+  setParams(id: string, patch: Record<string, unknown>): boolean {
+    const piece = this.placed.find(p => p.id === id);
+    if (!piece) return false;
+    piece.params = { ...piece.params, ...patch };
     return true;
   }
 

@@ -11,8 +11,8 @@
     "dev": "vite --host 127.0.0.1 --strictPort",
     "build": "vite build",
     "typecheck": "tsc --noEmit",
-    "test": "node --test tests/unit/kit.test.ts tests/unit/editor.test.ts tests/unit/wind.test.ts tests/unit/persistence.test.ts tests/unit/p7-sandbox.test.ts tests/unit/p8-autoria.test.ts tests/physics/gravity.test.ts tests/physics/bench.test.ts tests/physics/scene.test.ts tests/physics/challenge1.test.ts tests/physics/wind.test.ts",
-    "test:browser": "node tests/e2e/bootstrap.ts && node tests/e2e/editor.ts && node tests/e2e/p8-autoria.ts"
+    "test": "node --test tests/unit/kit.test.ts tests/unit/editor.test.ts tests/unit/wind.test.ts tests/unit/persistence.test.ts tests/unit/p7-sandbox.test.ts tests/unit/p8-autoria.test.ts tests/unit/p8-parametros.test.ts tests/physics/gravity.test.ts tests/physics/bench.test.ts tests/physics/scene.test.ts tests/physics/challenge1.test.ts tests/physics/wind.test.ts",
+    "test:browser": "node tests/e2e/bootstrap.ts && node tests/e2e/editor.ts && node tests/e2e/p8-autoria.ts && node tests/e2e/p8-parametros.ts"
   },
   "dependencies": {
     "@dimforge/rapier3d-compat": "0.21.0",

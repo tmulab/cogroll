@@ -1,5 +1,6 @@
 // Helpers de DOM do editor (pt-BR): controles, inventário, mensagens temporárias e aria-pressed.
 import { CATALOG, PLACEABLE_IDS } from '../domain/catalog.ts';
+import { clampParam, effectiveParam, paramSpecs } from '../domain/params.ts';
 import type { UserPreferences } from './preferences.ts';
 
 export type EditorMode = 'editing' | 'running' | 'paused' | 'solved' | 'failed';
@@ -36,6 +37,7 @@ export function queryEditorElements() {
     newLevel: document.querySelector<HTMLButtonElement>('#new-level')!,
     editLevel: document.querySelector<HTMLButtonElement>('#edit-level')!,
     authoringPanel: document.querySelector<HTMLDivElement>('#authoring-panel')!,
+    paramPanel: document.querySelector<HTMLDivElement>('#param-panel')!,
     nlForm: document.querySelector<HTMLFormElement>('#nl-form')!,
     nlId: document.querySelector<HTMLInputElement>('#nl-id')!,
     nlTitle: document.querySelector<HTMLInputElement>('#nl-title')!,
@@ -108,6 +110,45 @@ export function updateInventory(
     item.setAttribute('aria-pressed', String(active));
     const count = item.querySelector('.count');
     if (count) count.textContent = `${remaining} restante${remaining === 1 ? '' : 's'}`;
+  }
+}
+
+// Painel de parâmetros da peça selecionada (P8): um input por spec (faixas de
+// spring.ts/wind.ts). Parâmetros travados pelo nível (rules.parameterLocks) ficam
+// desabilitados. onChange recebe o valor já dentro da faixa (clamp).
+export function buildParamPanel(
+  container: HTMLDivElement,
+  assetId: string,
+  params: Record<string, unknown>,
+  locks: Record<string, Record<string, unknown>> | undefined,
+  onChange: (key: string, value: number) => void,
+) {
+  container.replaceChildren();
+  const locked = locks?.[assetId] ?? {};
+  for (const spec of paramSpecs(assetId)) {
+    const label = document.createElement('label');
+    label.className = 'param-item';
+    const span = document.createElement('span');
+    span.textContent = `${spec.label} (${spec.unit})`;
+    const input = document.createElement('input');
+    input.type = 'number';
+    input.min = String(spec.min);
+    input.max = String(spec.max);
+    input.step = String(spec.step);
+    input.value = String(effectiveParam(assetId, spec.key, params, locked));
+    input.disabled = spec.key in locked;
+    input.setAttribute('aria-label', span.textContent);
+    input.addEventListener('input', () => {
+      onChange(spec.key, clampParam(spec, Number(input.value)));
+    });
+    // Ao sair do campo, o display volta ao valor digitado dentro da faixa (corrige
+    // digitação fora da faixa; o valor efetivo já foi aplicado no input).
+    input.addEventListener('change', () => {
+      input.value = String(clampParam(spec, Number(input.value)));
+    });
+    label.appendChild(span);
+    label.appendChild(input);
+    container.appendChild(label);
   }
 }
 
