@@ -267,3 +267,22 @@ never ran, and inventing one would be fiction in an append-only record.
 **Decisions:** —
 **Build:** VERIFIED: build 807ms, typecheck 0 erros; npm test 84/84 (8 novos p8-parametros); npm run test:browser 4/4 E2E (novo p8-parametros.ts); cellmode check limpo.
 **Next step:** —
+
+---
+## 2026-12-28 14:14 · Cell: p8-prova-solucao
+**Status:** ✔
+**Facts:** VERIFIED: Hudson aceitou p8-prova-solucao em 28/12/2026 (Aceitar prova de solução). Prova de solução headless no editor: botão Provar solução (montagem atual) e Provar fixture (solução de referência de tutorial_0/level_001/wind_001), evidência persistente em #parameters (tick/velocidade/posição) + flash no output; registro src/domain/solutions.ts lê fixtures de src/levels/ sem mutar. Suíte tests/physics/fixture-proof.test.ts: S-01 registro, S-02 conversão specs→peças, S-03 três fixtures vencem headless, S-04 sete falhas não resolvem. Auditoria de cobertura: 10/10 famílias do catálogo têm fixture (tabela em docs/P8-prova-solucao.md). Gates: build 426ms, typecheck 0 erros, npm test 92/92 (8 novos), test:browser 5/5 E2E (novo p8-prova.ts), cellmode check limpo. Commit a94366c. specs/, levels/, src/levels/ intactos. Limitações: prova indisponível em autoria (rascunho sem goal válido); prova plena de níveis custom exige inventário editável (futura); sandbox_free sem fixture.
+**Decisions:** —
+**Build:** VERIFIED: build 426ms, typecheck 0 erros; npm test 92/92 (8 novos); npm run test:browser 5/5 E2E (novo p8-prova.ts); cellmode check limpo.
+**Next step:** —
+
+---
+## 2026-12-28 14:15 · Operation: p8-editor-avancado
+**Status:** ✔
+**Facts:** VERIFIED: Hudson autorizou encerrar a operação p8-editor-avancado em 28/12/2026 (Encerrar operação). Finish line atingida 5/5: 1. autoria de níveis (p8-autoria-niveis ✔ commit 7bfbb7e — modo autoria, níveis custom em localStorage, publicação com smoke); 2. parâmetros por peça (p8-parametros-peca ✔ commit abfcd5c — painel mola/soprador com faixas dos mecanismos, locks read-only, correção do boot restore); 3. prova de solução com fixture por peça (p8-prova-solucao ✔ commit a94366c — Provar solução/fixture headless com evidência, suíte fixture-proof, cobertura 10/10 famílias auditada); 4. publicação local só após teste (smoke na publicação); 5. gates verdes por célula (npm test 92/92, test:browser 5/5 E2E, build+typecheck limpos, cellmode check limpo). p8-novos-mecanismos não aberta — fora da finish line congelada; trabalho futuro com escopo definido. specs/, levels/, src/levels/ intactos durante toda a operação. Docs: P8-autoria-niveis.md, P8-parametros-peca.md, P8-prova-solucao.md.
+**Finish line:** 1. autoria de níveis no editor (criar/editar/salvar) · 2. parâmetros por peça ajustáveis · 3. prova de solução automática com fixture por peça · 4. publicação local só após teste · 5. gates verdes por célula
+**Fingerprint:** fcc0d5244cd3ac26752129ce8e944ada3b9d2b8a3a88affc3571cfaa3f983180
+**Pack:** spend ceiling: nenhum custo extra · batches: none (op → 0) · requires-yes: mutar specs/ ou levels/ existentes · denied: GPU paga/AMD/Colab sem autorização; publicar fora do repositório; mudar mecânica sem revalidar níveis · max-active-cells: 2
+**Quality bar:** gates verdes (build/typecheck/test + E2E em UI); fixture por peça nova; docs/P8-*.md por célula; problemas não escondidos; sem overengineering
+**Planned cells:** p8-autoria-niveis, p8-parametros-peca, p8-prova-solucao, p8-novos-mecanismos
+**Spend so far:** —

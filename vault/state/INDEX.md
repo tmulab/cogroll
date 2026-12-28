@@ -22,4 +22,4 @@ Status: 📋 planned · 🔵 active (max ONE) · ⏸ paused · ✔ done.
 | [p7-oficina-livre](cells/p7-oficina-livre.md) | p7 | ✔ | 2026-12-26 | — |
 | [p8-autoria-niveis](cells/p8-autoria-niveis.md) | editor | ✔ | 2026-12-28 | — |
 | [p8-parametros-peca](cells/p8-parametros-peca.md) | editor | ✔ | 2026-12-28 | — |
-| [p8-prova-solucao](cells/p8-prova-solucao.md) | editor | 🔵 | 2026-12-28 | mapear as fixtures existentes (tutorialSolution, challenge1Solution, windSolution, windFailures e tests/physics/*) e desenhar a UI da prova de solução (botão + saída de evidência) em editor.html + src/editor-main.ts |
+| [p8-prova-solucao](cells/p8-prova-solucao.md) | editor | ✔ | 2026-12-28 | — |
