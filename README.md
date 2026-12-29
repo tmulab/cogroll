@@ -1,65 +1,46 @@
-# Oficina Mecânica — Desenvolvimento (P1)
+# CogRoll
 
-**Bancada graybox 7×7**: clique em **Executar** e observe a faixa da esfera ao descer a rampa. O tempo passa a 0,5× para facilitar a observação. Pause, continue ou reinicie para repetir. Arraste na cena para orbitar e use a roda para zoom (teclado com foco na cena: setas e `+`/`-`). **Enquadrar tabuleiro** restaura a câmera.
+Oficina e construtor 3D de máquinas de bolinha com física real (**Rapier 3D em 120 Hz** + **Three.js / WebGL 2**), **16 peças encaixáveis** e suporte bilíngue (**pt-BR / en**).
 
-Cena fixa de demonstração, sem editor ou nível jogável. Medidas, critérios e limites em [docs/P1.md](docs/P1.md).
+## Demo ao vivo
 
-## Ambiente e gerenciador
+**https://cogroll.tmulab.org**
 
-- **Node.js:** `24.24.0` (exigido `24.x` em `package.json`; executado localmente sem alterar o Node global `26.15.1` via `npm exec --yes --package=node@24.24.0 --package=npm@11.21.3 -- ...`)
-- **Gerenciador de pacotes:** `npm@11.21.3` (com `package-lock.json` travado)
-- **React:** não adotado em P0 (tela única de diagnóstico sem interação)
-- **Testes:** `node:test` nativo do Node 24 (substitui Vitest em P0) + Playwright `1.66.0` (Chromium 160 em cache)
-- **Licenças e versões diretas:** ver [docs/P0.md](docs/P0.md)
+O site hospedado é uma **demo estática 100% client-side**:
+- Não há backend, API ou banco de dados — **nada é salvo no servidor**.
+- Desafios criados, montagens salvas, preferências e idioma ficam armazenados exclusivamente no `localStorage` do seu navegador, com importação e exportação em **JSON**.
+
+## Rodar localmente
+
+Requisitos: **Node.js `24.x`** e **npm `11.x`**.
+
+```bash
+git clone https://github.com/tmulab/cogroll.git
+cd cogroll
+npm ci --ignore-scripts --no-audit --no-fund
+npm run dev
+```
+
+Abra `http://127.0.0.1:5173` no navegador.
 
 ## Comandos
 
-Prefixe com `npm exec --yes --package=node@24.24.0 --package=npm@11.21.3 --` se o Node global não for 24.x:
-
-```powershell
-# Instalar dependências reproduzíveis (sem rodar scripts de terceiros)
-npm ci --ignore-scripts --no-audit --no-fund
-
-# Servidor de desenvolvimento local (127.0.0.1)
-npm run dev
-
-# Verificação de tipos (TypeScript estrito)
-npm run typecheck
-
-# Build de produção (gera dist/)
-npm run build
-
-# Contratos locais e física headless (queda, rampa, captura e reset)
-npm test
-
-# Fluxo no Chromium via Vite in-process (opcional: $env:P1_SCREENSHOT='docs/p1-bench.png')
-npm run test:browser
+```bash
+npm run dev           # Servidor de desenvolvimento local (127.0.0.1)
+npm run build         # Build de produção (gera dist/)
+npm test              # Testes unitários e física headless (node:test)
+npm run test:browser  # Testes E2E no Chromium (Playwright)
+npm run typecheck     # Verificação de tipos (TypeScript estrito)
 ```
 
-## Estrutura
+> Nota: `npm run typecheck` possui um erro pré-existente em `tests/e2e/editor-wind.ts` (importa `@playwright/test`, ausente em `package.json`).
 
-```text
-src/
-  physics/world.ts      # Inicialização Rapier3D (gravidade -9.81 m/s², passo 1/120 s)
-  physics/session.ts    # Sessão Rapier, snapshots, sensor e reset
-  domain/bench.ts       # Caixas estáticas e estado inicial em SI
-  render/bench.ts       # Three.js e câmera ortográfica orbitável
-  main.ts               # Controles e acumulador de passo fixo
-  tokens.css / style.css
-tests/
-  unit/kit.test.ts      # Valida o schema e os exemplos em specs/ e levels/
-  physics/gravity.test.ts # Queda livre headless por 12 ticks (0,1 s)
-  physics/bench.test.ts # Rolagem, captura, controle negativo e repetição após reset
-  e2e/bootstrap.ts      # WebGL 2 + Rapier e fluxo da bancada no Chromium
-docs/
-  P0.md                 # Decisões, licenças, evidências e registro da importação
-  p0-bench.png          # Captura histórica da bancada sem simulação
-  P1.md                 # Medições e verificação do fluxo atual
-  p1-bench.png          # Captura real do Chromium após a chegada
-```
+## Pontos de entrada
 
-## Kit local e arquivos preservados
+- `index.html` — Landing page, galeria de desafios (oficiais e `localStorage`) e catálogo das 16 peças.
+- `editor.html` — Oficina 3D jogável, oficina livre (`?level=sandbox_free`) e construtor de desafios (`?mode=builder`).
+- `bench.html` — Bancada técnica de diagnóstico (P1).
 
-- `npm test` usa os JSON de `specs/` e `levels/`, sem depender do ZIP nem de `Downloads`. Os 17 arquivos importados foram conferidos byte a byte; veja o registro em [docs/P0.md](docs/P0.md).
-- Os originais do kit estão em [docs/KIT_AGENTS.md](docs/KIT_AGENTS.md) e [docs/KIT_README.md](docs/KIT_README.md). O `AGENTS.md` da raiz continua sendo o do Cellular Mode, e este README permanece o guia de desenvolvimento. `docs/PROMPT-OPENCODE-GPU.md` e `docs/referencia-whizzball.jpg` foram preservados.
-- O build (`dist/`) não inclui documentos, arte de referência nem soluções candidatas.
+## Documentação histórica
+
+Os registros das etapas de desenvolvimento ficam em [docs/](docs/).
