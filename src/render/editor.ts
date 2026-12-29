@@ -1,8 +1,10 @@
-// Renderização do editor: grade 7×7, GLBs finais com fallback graybox, prévia/ghost,
-// realce de seleção e a esfera. Sem lógica de regras; a UI dispara comandos.
+// Renderização do editor em perspectiva de estúdio (referencia-whizzball.jpg):
+// bancada de madeira quente, painel perfurado, iluminação ACES + sombras suaves 2K,
+// GLBs studio com fallback graybox, suportes parafusados e mecanismos animados.
 import {
-  BoxGeometry, DirectionalLight, GridHelper, Group, HemisphereLight, Mesh, MeshStandardMaterial,
-  OrthographicCamera, Plane, PMREMGenerator, Quaternion, Raycaster, Scene, SphereGeometry, Vector2, Vector3, WebGLRenderer,
+  ACESFilmicToneMapping, BoxGeometry, DirectionalLight, Group, HemisphereLight,
+  Mesh, MeshStandardMaterial, PCFShadowMap, PerspectiveCamera, Plane,
+  PMREMGenerator, Quaternion, Raycaster, Scene, SphereGeometry, Vector2, Vector3, WebGLRenderer,
 } from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
@@ -10,72 +12,79 @@ import { ballRadius, boardWidth, cellCenter } from '../domain/catalog.ts';
 import { localBoxes, worldTransform } from '../domain/geometry.ts';
 import type { Piece } from '../domain/scene.ts';
 import type { SceneSnapshot } from '../physics/scene.ts';
+import type { CameraPreset } from '../ui/preferences.ts';
 import { createAssetLibrary } from './assets.ts';
 import { applyCameraPreset, createCursorRing } from './camera.ts';
-import type { CameraPreset } from '../ui/preferences.ts';
+import { createFireworks } from './fireworks.ts';
+import { createMechanismAnimator } from './mechanisms.ts';
+import { createPieceSupports } from './supports.ts';
+import { applyBoardWoodTexture, createWorkbench } from './workbench.ts';
 
 const COLORS: Record<string, string> = {
-  ball_start: '#f18a23',
-  slope_track: '#bfc6c8',
-  straight_track: '#a8b7c4',
-  curved_track: '#546b82',
-  goal: '#3d8b50',
+  ball_start: '#f18a23', slope_track: '#bfc6c8', straight_track: '#a8b7c4',
+  curved_track: '#546b82', goal: '#3d9e38',
 };
 
 const mid = boardWidth / 2;
 
 export function showEditor(canvas: HTMLCanvasElement) {
-  const renderer = new WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: 'high-performance' });
+  const renderer = new WebGLRenderer({ canvas, alpha: false, antialias: true, powerPreference: 'high-performance' });
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  renderer.setClearColor('#3f4a59', 1);
   renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = PCFShadowMap;
+  renderer.toneMapping = ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 0.95;
+
   const scene = new Scene();
   const pmrem = new PMREMGenerator(renderer);
   const envRT = pmrem.fromScene(new RoomEnvironment(), 0.04);
   scene.environment = envRT.texture;
-  scene.environmentIntensity = 0.35;
+  scene.environmentIntensity = 0.44;
   pmrem.dispose();
-  const camera = new OrthographicCamera();
+
+  const camera = new PerspectiveCamera(35, 16 / 10, 0.05, 30);
   const controls = new OrbitControls(camera, canvas);
   controls.enablePan = false;
-  controls.minPolarAngle = 0.4;
-  controls.maxPolarAngle = 1.25;
-  controls.minZoom = 0.8;
-  controls.maxZoom = 2.5;
+  controls.minPolarAngle = 0.28;
+  controls.maxPolarAngle = 1.48;
+  controls.minDistance = 0.9;
+  controls.maxDistance = 4.2;
   applyCameraPreset(camera, controls, 'iso', mid);
 
-  const key = new DirectionalLight(0xfff2df, 2.3);
-  key.position.set(3, 5, -2);
-  key.target.position.copy(controls.target);
+  // Iluminação de estúdio quente com contraste rico (sem aspecto pastel)
+  const key = new DirectionalLight(0xffe8c6, 2.65);
+  key.position.set(2.4, 4.4, 2.1);
+  key.target.position.set(mid, 0, mid);
   key.castShadow = true;
-  key.shadow.mapSize.set(1024, 1024);
-  Object.assign(key.shadow.camera, { left: -1.1, right: 1.1, top: 1.1, bottom: -1.1, far: 10 });
-  key.shadow.camera.updateProjectionMatrix();
-  key.shadow.normalBias = 0.001;
-  scene.add(key, key.target, new HemisphereLight(0xffffff, 0xe1d8cb, 0.95));
+  key.shadow.mapSize.set(2048, 2048);
+  Object.assign(key.shadow.camera, { left: -1.8, right: 1.8, top: 1.8, bottom: -1.8, near: 0.5, far: 12 });
+  key.shadow.bias = -0.0004;
+  key.shadow.normalBias = 0.002;
 
-  const base = new Mesh(new BoxGeometry(1.48, 0.08, 1.48), new MeshStandardMaterial({ color: '#263b55' }));
-  base.position.set(mid, -0.08, mid);
-  scene.add(base);
-  const floor = new Mesh(
+  const rim = new DirectionalLight(0xffcf96, 0.80);
+  rim.position.set(-2.2, 2.4, -2.0);
+  scene.add(key, key.target, rim, new HemisphereLight(0xfff3de, 0x99663a, 0.56));
+
+  const workbench = createWorkbench(mid, () => draw());
+  scene.add(workbench.group);
+
+  const floorFallback = new Mesh(
     new BoxGeometry(boardWidth, 0.04, boardWidth),
-    new MeshStandardMaterial({ color: '#d6b183', roughness: 0.9 }),
+    new MeshStandardMaterial({ color: '#d6b183', roughness: 0.8 }),
   );
-  floor.position.set(mid, -0.02, mid);
-  floor.receiveShadow = true;
-  scene.add(floor);
-  const grid = new GridHelper(boardWidth, 7, '#916f50', '#916f50');
-  grid.position.set(mid, 0.001, mid);
-  scene.add(grid);
+  floorFallback.position.set(mid, -0.02, mid);
+  floorFallback.receiveShadow = true;
+  scene.add(floorFallback);
 
   const piecesGroup = new Group();
   const ghostGroup = new Group();
   const cursorRing = createCursorRing();
-  scene.add(piecesGroup, ghostGroup, cursorRing);
+  const fireworks = createFireworks();
+  scene.add(piecesGroup, ghostGroup, cursorRing, fireworks.group);
 
   const marbleGroup = new Group();
-  const marbleFallback = new Mesh(new SphereGeometry(ballRadius), new MeshStandardMaterial({ color: '#f68a17', roughness: 0.3 }));
-  marbleFallback.add(new Mesh(new SphereGeometry(ballRadius * 1.006, 32, 6, 0, Math.PI * 2, 1.41, 0.32),
-    new MeshStandardMaterial({ color: '#fff5da' })));
+  const marbleFallback = new Mesh(new SphereGeometry(ballRadius), new MeshStandardMaterial({ color: '#f26f14', roughness: 0.2 }));
   marbleFallback.castShadow = true;
   marbleGroup.add(marbleFallback);
   scene.add(marbleGroup);
@@ -85,19 +94,31 @@ export function showEditor(canvas: HTMLCanvasElement) {
   let lastFixed: Piece[] = [];
   let lastPlaced: Piece[] = [];
   let lastSelected: string | null = null;
+  let fireworksRaf = 0;
+  let fireworksLast = 0;
+  const mechanisms = createMechanismAnimator();
 
   function draw() { renderer.render(scene, camera); }
   controls.addEventListener('change', draw);
+
+  function stopFireworksLoop() {
+    if (fireworksRaf) { cancelAnimationFrame(fireworksRaf); fireworksRaf = 0; }
+  }
+
+  function stepFireworks(now: number) {
+    const dt = Math.min(Math.max((now - fireworksLast) / 1000, 0), 0.05);
+    fireworksLast = now;
+    const stillActive = fireworks.update(dt);
+    draw();
+    if (stillActive) fireworksRaf = requestAnimationFrame(stepFireworks);
+    else fireworksRaf = 0;
+  }
 
   function resize() {
     const { clientWidth: w, clientHeight: h } = canvas;
     if (!w || !h) return;
     renderer.setSize(w, h, false);
-    const scale = Math.min(w / 2.25, h / 1.72);
-    camera.right = w / (2 * scale);
-    camera.left = -camera.right;
-    camera.top = h / (2 * scale);
-    camera.bottom = -camera.top;
+    camera.aspect = w / h;
     camera.updateProjectionMatrix();
     draw();
   }
@@ -136,7 +157,12 @@ export function showEditor(canvas: HTMLCanvasElement) {
   function swapEnvironment() {
     if (!boardAdded && assets.has('grid_board')) {
       const boardGlb = assets.cloneBoard();
-      if (boardGlb) { scene.add(boardGlb); base.visible = floor.visible = false; boardAdded = true; }
+      if (boardGlb) {
+        applyBoardWoodTexture(boardGlb, workbench.boardTex);
+        scene.add(boardGlb);
+        floorFallback.visible = false;
+        boardAdded = true;
+      }
     }
     if (!marbleAdded && assets.has('marble')) {
       const marbleGlb = assets.cloneMarble();
@@ -147,10 +173,18 @@ export function showEditor(canvas: HTMLCanvasElement) {
   function sync(fixed: Piece[], placed: Piece[], selectedId: string | null) {
     lastFixed = fixed; lastPlaced = placed; lastSelected = selectedId;
     clearGroup(piecesGroup);
-    for (const piece of [...fixed, ...placed]) {
+    mechanisms.clear();
+    const all = [...fixed, ...placed];
+    for (const piece of all) {
+      const support = createPieceSupports(piece);
+      if (support) piecesGroup.add(support);
       const selected = piece.id === selectedId;
       const glb = assets.clonePiece(piece, selected);
-      if (glb) { piecesGroup.add(glb); continue; }
+      if (glb) {
+        mechanisms.bind(piece, glb);
+        piecesGroup.add(glb);
+        continue;
+      }
       const material = new MeshStandardMaterial({
         color: COLORS[piece.assetId] ?? '#9aa2a8',
         emissive: selected ? '#ffd27a' : '#000000',
@@ -158,6 +192,7 @@ export function showEditor(canvas: HTMLCanvasElement) {
       });
       for (const mesh of build(piece, material)) piecesGroup.add(mesh);
     }
+    mechanisms.applyEditPoses(all);
     draw();
   }
 
@@ -168,11 +203,9 @@ export function showEditor(canvas: HTMLCanvasElement) {
     setGhost(assetId: string | null, cell: { c: number; r: number } | null, yaw: number, steps: number, valid: boolean) {
       clearGroup(ghostGroup);
       if (!assetId || !cell) { draw(); return; }
-      const ghost: Piece = {
-        id: '__ghost__', assetId, cell, anchorHeightSteps: steps, yawQuarterTurns: yaw, params: {},
-      };
+      const ghost: Piece = { id: '__ghost__', assetId, cell, anchorHeightSteps: steps, yawQuarterTurns: yaw, params: {} };
       const material = new MeshStandardMaterial({
-        color: valid ? '#3d8b50' : '#c0392b', transparent: true, opacity: 0.4, depthWrite: false,
+        color: valid ? '#3d9e38' : '#c0392b', transparent: true, opacity: 0.44, depthWrite: false,
       });
       for (const mesh of build(ghost, material)) ghostGroup.add(mesh);
       draw();
@@ -193,9 +226,26 @@ export function showEditor(canvas: HTMLCanvasElement) {
       marbleGroup.position.copy(prev.position as Vector3).lerp(next.position as Vector3, alpha);
       const q = new Quaternion();
       marbleGroup.quaternion.copy(prev.rotation as Quaternion).slerp(q.copy(next.rotation as Quaternion), alpha);
+      mechanisms.applySimulation(prev, next, alpha);
       draw();
     },
+    mechanismState: () => mechanisms.debugState(),
     loadedAssets: () => assets.loadedIds(),
+    celebrate(origin: { x: number; y: number; z: number }, reducedMotion = false) {
+      stopFireworksLoop();
+      fireworks.trigger(origin, reducedMotion);
+      draw();
+      if (!reducedMotion && fireworks.isActive()) {
+        fireworksLast = performance.now();
+        fireworksRaf = requestAnimationFrame(stepFireworks);
+      }
+    },
+    clearCelebration() {
+      stopFireworksLoop();
+      fireworks.clear();
+      draw();
+    },
+    fireworksActive: () => fireworks.isActive(),
     renderInfo() {
       const gl = renderer.getContext();
       const ext = gl.getExtension('WEBGL_debug_renderer_info');
@@ -204,10 +254,7 @@ export function showEditor(canvas: HTMLCanvasElement) {
     },
     cellAt(clientX: number, clientY: number): { c: number; r: number } | null {
       const rect = canvas.getBoundingClientRect();
-      const ndc = new Vector2(
-        ((clientX - rect.left) / rect.width) * 2 - 1,
-        -((clientY - rect.top) / rect.height) * 2 + 1,
-      );
+      const ndc = new Vector2(((clientX - rect.left) / rect.width) * 2 - 1, -((clientY - rect.top) / rect.height) * 2 + 1);
       raycaster.setFromCamera(ndc, camera);
       if (!raycaster.ray.intersectPlane(plane, hit)) return null;
       const c = Math.floor(hit.x / 0.2);
@@ -215,7 +262,6 @@ export function showEditor(canvas: HTMLCanvasElement) {
       if (c < 0 || c >= 7 || r < 0 || r >= 7) return null;
       return { c, r };
     },
-    // Projeta o centro de uma célula para pixels relativos ao canvas (uso em tooltips e testes).
     project(c: number, r: number): { x: number; y: number } {
       const { x, z } = cellCenter(c, r);
       const v = new Vector3(x, 0, z).project(camera);
@@ -223,7 +269,10 @@ export function showEditor(canvas: HTMLCanvasElement) {
       return { x: ((v.x + 1) / 2) * rect.width, y: ((1 - v.y) / 2) * rect.height };
     },
     dispose() {
+      stopFireworksLoop();
+      fireworks.dispose();
       assets.dispose();
+      workbench.dispose();
       envRT.dispose();
       observer.disconnect();
       controls.dispose();

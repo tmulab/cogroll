@@ -1,10 +1,8 @@
 {
   "id": "goal",
-  "glb": "public/assets/glb\\goal.glb",
-  "thumbnail": "public/assets/thumbnails/goal.png",
   "footprint_m": [
     0.2,
-    0.08,
+    0.09,
     0.2
   ],
   "ports": [
@@ -24,18 +22,22 @@
     }
   ],
   "markers": {
-    "sensor_goal": [
+    "capture_center": [
       0,
-      0.035,
+      0.03,
       0
     ]
   },
   "movingNodes": [],
   "materials": [
-    "mat_goal",
     "mat_navy_metal",
-    "mat_brushed_aluminum"
+    "mat_orange",
+    "mat_goal_green",
+    "mat_chrome"
   ],
   "budget": "simple",
-  "up": "Z-up autoramento -> Y-up runtime (export_yup)"
+  "up": "Z-up autoramento -> Y-up runtime (export_yup)",
+  "glb": "public/assets/glb/goal.glb",
+  "thumbnail": "public/assets/thumbnails/goal.png",
+  "source": "blender_5.3_ref_studio"
 }

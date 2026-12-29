@@ -1,0 +1,24 @@
+{
+  "id": "pinball_bumper",
+  "footprint_m": [
+    0.2,
+    0.09,
+    0.2
+  ],
+  "ports": [],
+  "movingNodes": [
+    "mov_cap"
+  ],
+  "materials": [
+    "mat_navy_metal",
+    "mat_brushed_aluminum",
+    "mat_chrome",
+    "mat_magenta",
+    "mat_hazard_yellow"
+  ],
+  "budget": "mechanism",
+  "up": "Z-up autoramento -> Y-up runtime (export_yup)",
+  "glb": "public/assets/glb/pinball_bumper.glb",
+  "thumbnail": "public/assets/thumbnails/pinball_bumper.png",
+  "source": "blender_5.3_ref_studio"
+}

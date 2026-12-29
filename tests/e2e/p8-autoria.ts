@@ -47,10 +47,10 @@ try {
     await page.locator('#nl-objective').fill('Leve a bola do início ao destino');
     await page.locator('#nl-create').click();
 
-    // Modo autoria: painel fecha, inventário com 10 assets, #save vira "Salvar nível"
+    // Modo autoria: painel fecha, inventário com 18 assets, #save vira "Salvar nível"
     assert.equal(await page.locator('#authoring-panel').isHidden(), true);
     assert.equal(await authoring(page), true);
-    assert.equal(await page.locator('#inventory .inv-item').count(), 10);
+    assert.equal(await page.locator('#inventory .inv-item').count(), 18);
     assert.equal(await page.locator('#save').innerText(), 'Salvar nível');
     assert.equal(await levelId(page), 'teste_e2e');
 

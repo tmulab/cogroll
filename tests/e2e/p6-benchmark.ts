@@ -15,7 +15,7 @@ type OficinaHook = {
 const stressPlaced = [
   ['s0', 'slope_track', 1, 3, 3, 0], ['s1', 'slope_track', 2, 3, 2, 0],
   ['s2', 'slope_track', 3, 3, 1, 0], ['s3', 'slope_track', 4, 3, 0, 0],
-  ['s4', 'straight_track', 5, 3, 0, 0], ['s5', 'curved_track', 6, 3, 0, 0],
+  ['s4', 'straight_track', 5, 3, 0, 0], ['s5', 'curved_track', 0, 2, 0, 0],
   ['s6', 'straight_track', 6, 4, 0, 1], ['s7', 'transparent_tube', 5, 4, 0, 0],
   ['s8', 'transparent_tube', 4, 4, 0, 0], ['s9', 'straight_track', 3, 4, 0, 0],
   ['s10', 'spring_launcher', 2, 4, 0, 0], ['s11', 'fan', 1, 4, 0, 0],
@@ -34,7 +34,7 @@ const project = (page: Page, c: number, r: number) =>
 const getRenderInfo = (page: Page) =>
   page.evaluate(() => (window as unknown as { __oficina: OficinaHook }).__oficina.renderInfo());
 const waitAssets = (page: Page) =>
-  page.waitForFunction(() => (window as unknown as { __oficina?: OficinaHook }).__oficina?.loadedAssets().length === 12, { timeout: 30000 });
+  page.waitForFunction(() => (window as unknown as { __oficina?: OficinaHook }).__oficina?.loadedAssets().length === 20, { timeout: 30000 });
 
 async function measureRaf(page: Page, frames: number, warmup = 10) {
   const deltas = await page.evaluate(([n, w]) => new Promise<number[]>(resolve => {
@@ -76,13 +76,13 @@ try {
     await waitAssets(page);
     await page.locator('output').filter({ hasNotText: 'Carregando' }).waitFor();
     const loadedCount = await page.evaluate(() => (window as unknown as { __oficina: OficinaHook }).__oficina.loadedAssets().length);
-    assert.equal(loadedCount, 12, `esperado 12 GLBs, carregou ${loadedCount}`);
+    assert.equal(loadedCount, 20, `esperado 20 GLBs, carregou ${loadedCount}`);
 
     const thumbsOk = await page.evaluate(() => {
       const imgs = [...document.querySelectorAll<HTMLImageElement>('#inventory .inv-thumb')];
-      return imgs.length === 7 && imgs.every(img => img.complete && img.naturalWidth >= 256);
+      return imgs.length === 16 && imgs.every(img => img.complete && img.naturalWidth >= 256);
     });
-    assert.equal(thumbsOk, true, 'todas as 7 thumbnails do inventário devem carregar (>=256 px)');
+    assert.equal(thumbsOk, true, 'todas as 16 thumbnails do inventário devem carregar (>=256 px)');
 
     const inventory = page.locator('#inventory .inv-item');
     const canvas = page.locator('canvas');

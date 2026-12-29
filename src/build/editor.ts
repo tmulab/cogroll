@@ -87,23 +87,40 @@ export function availableInventory(assetId: string, placed: Piece[], inventory: 
   return total - used;
 }
 
-// Encaixe: altura de ancoragem que alinha a porta de entrada da peça com a porta de saída
-// da peça vizinha na direção oposta, ou 0 quando não há vizinho compatível.
-export function snapHeightSteps(assetId: string, yaw: number, cell: { c: number; r: number }, others: Piece[]) {
+// Encaixe: altura de ancoragem que alinha qualquer porta compatível (entrada com saída
+// do vizinho ou saída com entrada do vizinho, inclusive em peças multi-célula como bridge).
+// Retorna null se não houver porta vizinha compatível; snapHeightSteps mantém fallback 0.
+export function snapHeightOrNull(assetId: string, yaw: number, cell: { c: number; r: number }, others: Piece[]): number | null {
   const asset = CATALOG[assetId];
-  const inPort = asset?.ports.find(p => p.kind === 'in');
-  if (!asset || !inPort) return 0;
-  const [dx, dz] = rotateDir(inPort.direction[0], inPort.direction[2], yaw);
-  const neighbor = others.find(o => o.cell.c === cell.c + dx && o.cell.r === cell.r + dz);
-  if (!neighbor) return 0;
-  const outPort = CATALOG[neighbor.assetId]?.ports.find(p => p.kind === 'out');
-  if (!outPort) return 0;
-  const outWorld = worldPort(neighbor, outPort.name);
-  if (!outWorld) return 0;
-  const [ox, oz] = rotateDir(outPort.direction[0], outPort.direction[2], neighbor.yawQuarterTurns);
-  if (ox !== -dx || oz !== -dz) return 0;
-  const steps = Math.round((outWorld.center.y - inPort.localCenterline[1]) / heightStep);
-  return steps >= 0 ? steps : 0;
+  if (!asset || asset.ports.length === 0) return null;
+  const candidate: Piece = { id: '__snap__', assetId, cell, anchorHeightSteps: 0, yawQuarterTurns: yaw, params: {} };
+  const match = (wantKind: 'in' | 'out', otherKind: 'in' | 'out'): number | null => {
+    for (const cp of asset.ports) {
+      if (cp.kind !== wantKind) continue;
+      const wc = worldPort(candidate, cp.name)!;
+      for (const other of others) {
+        const oa = CATALOG[other.assetId];
+        if (!oa) continue;
+        for (const op of oa.ports) {
+          if (op.kind !== otherKind) continue;
+          const wo = worldPort(other, op.name)!;
+          const opposite = wc.dir.dx === -wo.dir.dx && wc.dir.dz === -wo.dir.dz;
+          const planar = Math.abs(wc.center.x - wo.center.x) <= PORT_TOLERANCE &&
+            Math.abs(wc.center.z - wo.center.z) <= PORT_TOLERANCE;
+          if (opposite && planar) {
+            const steps = Math.round((wo.center.y - cp.localCenterline[1]) / heightStep);
+            if (steps >= 0) return steps;
+          }
+        }
+      }
+    }
+    return null;
+  };
+  return match('in', 'out') ?? match('out', 'in') ?? match('out', 'out') ?? match('in', 'in');
+}
+
+export function snapHeightSteps(assetId: string, yaw: number, cell: { c: number; r: number }, others: Piece[], fallback = 0) {
+  return snapHeightOrNull(assetId, yaw, cell, others) ?? fallback;
 }
 
 export class Editor {

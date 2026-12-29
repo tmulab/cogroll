@@ -3,17 +3,20 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { PLACEABLE_IDS } from '../../src/domain/catalog.ts';
 import type { Piece } from '../../src/domain/scene.ts';
+import { validateLevelFull } from '../../src/persistence/level.ts';
 import { isSandboxLevel, sandboxDocument, sandboxLevel } from '../../src/levels/sandbox.ts';
 import { tutorialLevel } from '../../src/levels/tutorial.ts';
 import { exportAssembly, importAssembly, restoreFromSave } from '../../src/persistence/save.ts';
 import { createSceneSession } from '../../src/physics/scene.ts';
 
-test('P7: sandbox_free libera as 7 peças placáveis sem objetivo obrigatório', () => {
+test('P7: sandbox_free libera as 7 peças placáveis com chegada ativa', () => {
   assert.equal(isSandboxLevel(sandboxLevel.id), true);
   assert.equal(isSandboxLevel(tutorialLevel.id), false);
-  assert.equal(sandboxLevel.fixedPieces.length, 1);
-  assert.equal(sandboxLevel.fixedPieces[0]!.assetId, 'ball_start');
-  assert.equal(sandboxLevel.fixedPieces.some(p => p.id === sandboxLevel.goal.pieceId), false);
+  assert.equal(sandboxLevel.fixedPieces.length, 2);
+  assert.equal(sandboxLevel.fixedPieces.some(p => p.assetId === 'ball_start'), true);
+  assert.equal(sandboxLevel.fixedPieces.some(p => p.assetId === 'goal' && p.id === sandboxLevel.goal.pieceId), true);
+  assert.equal(sandboxLevel.goal.pieceId, 'goal');
+  assert.equal(validateLevelFull(sandboxLevel).ok, true);
   const invIds = new Set(sandboxLevel.inventory.map(s => s.assetId));
   for (const id of PLACEABLE_IDS) assert.ok(invIds.has(id), `faltando ${id} no inventário livre`);
 });

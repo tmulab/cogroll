@@ -1,11 +1,9 @@
 {
   "id": "grid_board",
-  "glb": "public/assets/glb/grid_board.glb",
-  "thumbnail": "public/assets/thumbnails/grid_board.png",
   "footprint_m": [
-    1.4,
-    0.05,
-    1.4
+    1.48,
+    0.068,
+    1.48
   ],
   "ports": [],
   "markers": {},
@@ -13,8 +11,11 @@
   "materials": [
     "mat_wood",
     "mat_navy_metal",
-    "mat_brushed_aluminum"
+    "mat_chrome"
   ],
   "budget": "simple",
-  "up": "Z-up autoramento -> Y-up runtime (export_yup)"
+  "up": "Z-up autoramento -> Y-up runtime (export_yup)",
+  "glb": "public/assets/glb/grid_board.glb",
+  "thumbnail": "public/assets/thumbnails/grid_board.png",
+  "source": "blender_5.3_ref_studio"
 }

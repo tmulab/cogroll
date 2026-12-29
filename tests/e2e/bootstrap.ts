@@ -15,7 +15,7 @@ try {
       if (message.type() === 'error') errors.push(message.text());
       if (message.type() === 'warning') console.warn(message.text());
     });
-    await page.goto(url);
+    await page.goto(`${url}bench.html`);
     await page.locator('output').filter({ hasNotText: 'Inicializando' }).waitFor();
     assert.deepEqual(errors, []);
     assert.match(await page.locator('output').innerText(), /WebGL 2 e Rapier inicializados/);

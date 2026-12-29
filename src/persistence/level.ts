@@ -81,6 +81,8 @@ const schema = {
       enum: [
         'ball_start', 'straight_track', 'slope_track', 'curved_track', 'bridge',
         'transparent_tube', 'spring_launcher', 'funnel', 'fan', 'goal',
+        'conveyor_belt', 'trampoline', 'side_puncher', 'bumper_prism',
+        'jump_ramp', 'cross_track', 'pinball_bumper', 'boost_pad',
       ],
     },
     params: {
@@ -157,6 +159,8 @@ export function validateLevelSemantic(level: LevelDocument): { ok: boolean; erro
   const validAssetIds = new Set([
     'ball_start', 'straight_track', 'slope_track', 'curved_track', 'bridge',
     'transparent_tube', 'spring_launcher', 'funnel', 'fan', 'goal',
+    'conveyor_belt', 'trampoline', 'side_puncher', 'bumper_prism',
+    'jump_ramp', 'cross_track', 'pinball_bumper', 'boost_pad',
   ]);
   for (const slot of level.inventory) {
     if (!validAssetIds.has(slot.assetId)) errors.push(`inventory assetId inválido: ${slot.assetId}`);

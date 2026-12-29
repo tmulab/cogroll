@@ -1,10 +1,8 @@
 {
   "id": "funnel",
-  "glb": "public/assets/glb\\funnel.glb",
-  "thumbnail": "public/assets/thumbnails/funnel.png",
   "footprint_m": [
     0.2,
-    0.24,
+    0.22,
     0.2
   ],
   "ports": [
@@ -24,19 +22,21 @@
     }
   ],
   "markers": {
-    "receiver_center_nominal": [
+    "mouth_center": [
       0,
-      0.18,
+      0.16,
       0
     ]
   },
   "movingNodes": [],
   "materials": [
-    "mat_acrylic",
+    "mat_clear_glass",
     "mat_navy_metal",
-    "mat_orange",
-    "mat_brushed_aluminum"
+    "mat_chrome"
   ],
-  "budget": "mechanism",
-  "up": "Z-up autoramento -> Y-up runtime (export_yup)"
+  "budget": "medium",
+  "up": "Z-up autoramento -> Y-up runtime (export_yup)",
+  "glb": "public/assets/glb/funnel.glb",
+  "thumbnail": "public/assets/thumbnails/funnel.png",
+  "source": "blender_5.3_ref_studio"
 }

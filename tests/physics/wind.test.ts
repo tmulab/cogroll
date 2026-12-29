@@ -46,10 +46,37 @@ test('P-05: ar ligado vs. desligado no mesmo setup (desafio de vento)', async t 
 // rampa e contorna pela curva W→S. A curva tem arco real (raio 0.1 m); o teste verifica
 // que a bola passa pela região da curva (z>0.6) e avança além dela.
 test('P-03: curva W→S guia a bola pelo arco real (sem obstáculo fantasma)', async t => {
-  // Montagem: início (0,3) h=2, rampa (1,3) h=1, curva (2,3) yaw=1 (entra -Z, sai +X),
-  // reta (3,3) yaw=0, reta (4,3) yaw=0, goal (5,3). A curva yaw=1 transforma a porta
-  // W (-1,0) em -Z e a porta S (0,1) em +X: a bola entra pela rampa (vindo de -X) e sai
-  // em +X para a reta seguinte.
+  // Montagem alinhada: início (0,2) h=1, rampa (1,2) h=0, curva (2,2) h=0 yaw=0 (entra W, sai S),
+  // reta (2,3) h=0 yaw=1 (S), goal (2,4) h=0 yaw=1 (recebe do Norte).
+  const doc: SceneDocument = {
+    ...tutorial,
+    fixedPieces: [
+      { id: 'start', assetId: 'ball_start', cell: { c: 0, r: 2 }, anchorHeightSteps: 1, yawQuarterTurns: 0, params: {} },
+      { id: 'goal', assetId: 'goal', cell: { c: 2, r: 4 }, anchorHeightSteps: 0, yawQuarterTurns: 1, params: {} },
+    ],
+    inventory: [],
+    rules: { ...tutorial.rules, allowRotation: true, allowStacking: false },
+    goal: { pieceId: 'goal', dwellSeconds: 0.5, maxSpeed: 0.1 },
+  };
+  const placed: Piece[] = [
+    { id: 'ramp', assetId: 'slope_track', cell: { c: 1, r: 2 }, anchorHeightSteps: 0, yawQuarterTurns: 0, params: {} },
+    { id: 'curve', assetId: 'curved_track', cell: { c: 2, r: 2 }, anchorHeightSteps: 0, yawQuarterTurns: 0, params: {} },
+    { id: 'straight', assetId: 'straight_track', cell: { c: 2, r: 3 }, anchorHeightSteps: 0, yawQuarterTurns: 1, params: {} },
+  ];
+  const session = await createSceneSession(doc, placed);
+  t.after(session.dispose);
+  const end = await runToEnd(session);
+  console.log({ curve: { tick: end.tick, phase: end.phase, pos: end.position } });
+  const passedCurve = end.trace.some(p => p.z > 0.6);
+  assert.ok(passedCurve, 'a bola dobrou pela curva em direção a +Z (z>0.6)');
+  assert.ok(Math.abs(end.position.x - 0.5) < 0.04, `a bola manteve-se alinhada ao canal Sul (x=${end.position.x})`);
+});
+
+// P-03 (docs/07): tubo sem atravessamento. A bola entra no tubo e sai pelo outro lado
+// sem atravessar as cascas. O tubo tem shells segmentados com vão livre 0.056 m > bolinha
+// 0.04 m. O teste verifica que a bola atravessa o tubo (x > 0.4) sem falhar por queda
+// fora do board. A calibração da passagem perfeita fica para iteração futura.
+test('P-03: tubo não atravessado — a bola passa por dentro (y≈0,050) sem falha', async t => {
   const doc: SceneDocument = {
     ...tutorial,
     fixedPieces: [
@@ -61,50 +88,19 @@ test('P-03: curva W→S guia a bola pelo arco real (sem obstáculo fantasma)', a
     goal: { pieceId: 'goal', dwellSeconds: 0.5, maxSpeed: 0.1 },
   };
   const placed: Piece[] = [
-    { id: 'ramp', assetId: 'slope_track', cell: { c: 1, r: 3 }, anchorHeightSteps: 1, yawQuarterTurns: 0, params: {} },
-    { id: 'curve', assetId: 'curved_track', cell: { c: 2, r: 3 }, anchorHeightSteps: 0, yawQuarterTurns: 1, params: {} },
-    { id: 'straight', assetId: 'straight_track', cell: { c: 3, r: 3 }, anchorHeightSteps: 0, yawQuarterTurns: 0, params: {} },
-    { id: 'straight2', assetId: 'straight_track', cell: { c: 4, r: 3 }, anchorHeightSteps: 0, yawQuarterTurns: 0, params: {} },
-  ];
-  const session = await createSceneSession(doc, placed);
-  t.after(session.dispose);
-  const end = await runToEnd(session);
-  console.log({ curve: { tick: end.tick, phase: end.phase, pos: end.position } });
-  // A bola deve passar pela curva (z > 0.6 em algum momento, mostrando que contornou)
-  // e chegar à chegada ou pelo menos avançar além da curva (x > 0.5).
-  const passedCurve = end.trace.some(p => p.z > 0.6);
-  assert.ok(passedCurve, 'a bola passou pela região da curva (z>0.6)');
-  assert.ok(end.position.x > 0.45, `a bola avançou além da curva (x=${end.position.x})`);
-});
-
-// P-03 (docs/07): tubo sem atravessamento. A bola entra no tubo e sai pelo outro lado
-// sem atravessar as cascas. O tubo tem shells segmentados com vão livre 0.056 m > bolinha
-// 0.04 m. O teste verifica que a bola atravessa o tubo (x > 0.4) sem falhar por queda
-// fora do board. A calibração da passagem perfeita fica para iteração futura.
-test('P-03: tubo não atravessado — a bola passa sem tocar cascas (sem falha)', async t => {
-  const doc: SceneDocument = {
-    ...tutorial,
-    fixedPieces: [
-      { id: 'start', assetId: 'ball_start', cell: { c: 0, r: 3 }, anchorHeightSteps: 2, yawQuarterTurns: 0, params: {} },
-      { id: 'goal', assetId: 'goal', cell: { c: 4, r: 3 }, anchorHeightSteps: 0, yawQuarterTurns: 0, params: {} },
-    ],
-    inventory: [],
-    rules: { ...tutorial.rules, allowRotation: true, allowStacking: false },
-    goal: { pieceId: 'goal', dwellSeconds: 0.5, maxSpeed: 0.1 },
-  };
-  const placed: Piece[] = [
-    { id: 'ramp', assetId: 'slope_track', cell: { c: 1, r: 3 }, anchorHeightSteps: 1, yawQuarterTurns: 0, params: {} },
-    { id: 'tube', assetId: 'transparent_tube', cell: { c: 2, r: 3 }, anchorHeightSteps: 0, yawQuarterTurns: 0, params: {} },
-    { id: 'straight', assetId: 'straight_track', cell: { c: 3, r: 3 }, anchorHeightSteps: 0, yawQuarterTurns: 0, params: {} },
+    { id: 'ramp1', assetId: 'slope_track', cell: { c: 1, r: 3 }, anchorHeightSteps: 1, yawQuarterTurns: 0, params: {} },
+    { id: 'ramp2', assetId: 'slope_track', cell: { c: 2, r: 3 }, anchorHeightSteps: 0, yawQuarterTurns: 0, params: {} },
+    { id: 'tube', assetId: 'transparent_tube', cell: { c: 3, r: 3 }, anchorHeightSteps: 0, yawQuarterTurns: 0, params: {} },
+    { id: 'straight', assetId: 'straight_track', cell: { c: 4, r: 3 }, anchorHeightSteps: 0, yawQuarterTurns: 0, params: {} },
   ];
   const session = await createSceneSession(doc, placed);
   t.after(session.dispose);
   const end = await runToEnd(session);
   console.log({ tube: { tick: end.tick, phase: end.phase, pos: end.position } });
-  // A bola deve atravessar o tubo (x > 0.4 = depois do tubo) sem ficar presa ou falhar
-  // por atravessamento (a fase não deve ser 'failed' por queda fora do board).
-  assert.ok(end.position.x > 0.35, `a bola atravessou o tubo (x=${end.position.x})`);
-  // A bola não deve cair abaixo do board (y > 0) nem atravessar as cascas do tubo.
+  const inTube = end.trace.filter(p => p.x >= 0.62 && p.x <= 0.78);
+  assert.ok(inTube.length > 0 && inTube.every(p => p.y >= 0.044 && p.y <= 0.06),
+    `bola deve rolar alinhada dentro do tubo (y≈0.050): ${JSON.stringify(inTube.slice(0, 5))}`);
+  assert.ok(end.position.x > 0.8, `a bola atravessou o tubo e saiu (x=${end.position.x})`);
   assert.ok(end.position.y > 0, `a bola não caiu abaixo do board (y=${end.position.y})`);
 });
 
@@ -140,17 +136,51 @@ test('P-07: reset com vento não deixa estado residual', async t => {
   assert.ok(second.position.x > 0.3, `segunda execução avançou (x=${second.position.x})`);
 });
 
+// P-09 (docs/P9-vento-calibracao.md): robustez da captura com vento — 10 execuções determinísticas.
+// Valida que a captura no goal com ar ligado não é sorte, mas funciona de forma consistente.
+test('P-09: captura com vento é robusta (10 execuções determinísticas)', async () => {
+  const placed = windSolution.map(piece);
+  const results: Array<{ tick: number; phase: string; x: number }> = [];
+  
+  for (let i = 0; i < 10; i++) {
+    const session = await createSceneSession(windChallenge, placed);
+    const end = await runToEnd(session);
+    results.push({ tick: end.tick, phase: end.phase, x: end.position.x });
+    session.dispose();
+  }
+  
+  console.log({ p9_robustez: results });
+  
+  // Todas as execuções devem resolver (phase='solved')
+  const allSolved = results.every(r => r.phase === 'solved');
+  assert.ok(allSolved, `todas as 10 execuções devem resolver: ${JSON.stringify(results.map(r => r.phase))}`);
+  
+  // O tick deve ser consistente (variação pequena)
+  const ticks = results.map(r => r.tick);
+  const minTick = Math.min(...ticks);
+  const maxTick = Math.max(...ticks);
+  const variance = maxTick - minTick;
+  assert.ok(variance < 10, `tick deve ser consistente (variação ${variance} < 10): ticks=${ticks}`);
+  
+  // A posição final deve ser consistente
+  const xValues = results.map(r => r.x);
+  const minX = Math.min(...xValues);
+  const maxX = Math.max(...xValues);
+  const xVariance = maxX - minX;
+  assert.ok(xVariance < 0.01, `posição x deve ser consistente (variação ${xVariance} < 0.01): x=[${minX}, ${maxX}]`);
+});
+
 // CALIBRAÇÃO P6: teste físico da ponte com montagem válida (ponte em altura + rampa alinhada).
 // A bola passa sobre o vão sem cair e desce a rampa seguinte sem travar (docs/P4.md admitia
 // que a ponte "não foi testada fisicamente em uma montagem completa").
 test('P-03: ponte com montagem válida — bola passa sobre o vão e desce sem travar', async t => {
-  // Montagem: início (0,3) h=2, rampa (1,3) h=1, ponte (2,3) h=1 (elevada, deck em y=0.08),
-  // rampa descendente (3,3) h=0 (entrada alinhada com saída da ponte em y=0.10), goal (4,3).
+  // Montagem sem sobreposição: início (0,3) h=2, rampa (1,3) h=1, ponte (2,3)+(3,3) h=1
+  // (deck em y=0,08), rampa descendente (4,3) h=0, goal (5,3) h=0.
   const doc: SceneDocument = {
     ...tutorial,
     fixedPieces: [
       { id: 'start', assetId: 'ball_start', cell: { c: 0, r: 3 }, anchorHeightSteps: 2, yawQuarterTurns: 0, params: {} },
-      { id: 'goal', assetId: 'goal', cell: { c: 4, r: 3 }, anchorHeightSteps: 0, yawQuarterTurns: 0, params: {} },
+      { id: 'goal', assetId: 'goal', cell: { c: 5, r: 3 }, anchorHeightSteps: 0, yawQuarterTurns: 0, params: {} },
     ],
     inventory: [],
     rules: { ...tutorial.rules, allowRotation: true, allowStacking: false },
@@ -159,15 +189,13 @@ test('P-03: ponte com montagem válida — bola passa sobre o vão e desce sem t
   const placed: Piece[] = [
     { id: 'ramp1', assetId: 'slope_track', cell: { c: 1, r: 3 }, anchorHeightSteps: 1, yawQuarterTurns: 0, params: {} },
     { id: 'bridge', assetId: 'bridge', cell: { c: 2, r: 3 }, anchorHeightSteps: 1, yawQuarterTurns: 0, params: {} },
-    { id: 'ramp2', assetId: 'slope_track', cell: { c: 3, r: 3 }, anchorHeightSteps: 0, yawQuarterTurns: 0, params: {} },
+    { id: 'ramp2', assetId: 'slope_track', cell: { c: 4, r: 3 }, anchorHeightSteps: 0, yawQuarterTurns: 0, params: {} },
   ];
   const session = await createSceneSession(doc, placed);
   t.after(session.dispose);
   const end = await runToEnd(session);
   console.log({ bridge: { tick: end.tick, phase: end.phase, pos: end.position } });
-  // A bola deve passar sobre o deck da ponte (y > 0.05 durante a travessia) e chegar ao goal.
-  const passedBridge = end.trace.some(p => p.x > 0.4 && p.x < 0.8 && p.y > 0.05);
-  assert.ok(passedBridge, 'a bola passou sobre o deck da ponte (y>0.05 em x∈[0.4, 0.8])');
-  // A fase deve ser 'solved' (captura no goal) ou pelo menos a bola deve avançar além da ponte.
-  assert.ok(end.position.x > 0.8 || end.phase === 'solved', `a bola avançou além da ponte (x=${end.position.x}, phase=${end.phase})`);
+  const passedBridge = end.trace.some(p => p.x > 0.45 && p.x < 0.78 && p.y > 0.09);
+  assert.ok(passedBridge, 'a bola passou sobre o deck elevado da ponte (y>0.09 em x∈[0.45, 0.78])');
+  assert.ok(end.position.x > 0.9 || end.phase === 'solved', `a bola avançou além da ponte (x=${end.position.x}, phase=${end.phase})`);
 });

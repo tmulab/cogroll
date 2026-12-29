@@ -112,7 +112,12 @@ test('catálogo mínimo P2+P3+P4 cobre start, rampa, reta, curva, mola, ponte, t
   }
   assert.deepEqual(
     Object.values(CATALOG).filter(a => a.placeable).map(a => a.id),
-    ['straight_track', 'slope_track', 'curved_track', 'spring_launcher', 'bridge', 'transparent_tube', 'fan'],
+    [
+      'straight_track', 'slope_track', 'curved_track', 'spring_launcher', 'bridge',
+      'transparent_tube', 'fan', 'funnel',
+      'conveyor_belt', 'trampoline', 'side_puncher', 'bumper_prism',
+      'jump_ramp', 'cross_track', 'pinball_bumper', 'boost_pad',
+    ],
   );
   assert.equal(tutorialSolution.length, 3);
 });

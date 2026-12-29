@@ -134,49 +134,45 @@ test('U-02: fan tem footprint de 1 célula, sem portas e é placável', () => {
   assert.ok(PLACEABLE_IDS.includes('fan'));
 });
 
-test('U-02: geometria da curva tem arco real (múltiplos segmentos, não uma caixa reta)', () => {
+test('U-02: geometria da curva tem arco real (piso contínuo + guardas com yaw horizontal)', () => {
   const boxes = curveChannel();
-  // 12 segmentos × 3 caixas (piso + 2 guardas) = 36 caixas.
-  assert.equal(boxes.length, 36);
-  // Todas as caixas do piso têm inclinação não nula (arco real).
-  const floors = boxes.filter((_, i) => i % 3 === 0);
-  const tilted = floors.filter(b => Math.abs(b.tilt) > 1e-6);
-  assert.equal(tilted.length, floors.length, 'todos os segmentos do piso têm inclinação');
-  // O arco começa em (-0.1, 0) e termina em (0, 0.1) no plano local.
-  const first = floors[0];
-  const last = floors[floors.length - 1];
-  // Primeiro segmento: centro perto de (-0.0966, -0.0039)... aprox (-0.1, 0).
-  assert.ok(first.pos[0] > -0.12 && first.pos[0] < -0.06, `x0=${first.pos[0]}`);
-  assert.ok(first.pos[2] > -0.06 && first.pos[2] < 0.02, `z0=${first.pos[2]}`);
-  // Último segmento: centro perto de (0, 0.1).
-  assert.ok(last.pos[0] > -0.04 && last.pos[0] < 0.04, `xn=${last.pos[0]}`);
-  assert.ok(last.pos[2] > 0.06 && last.pos[2] < 0.14, `zn=${last.pos[2]}`);
+  // 1 piso contínuo + 24 segmentos × 2 guardas = 49 caixas.
+  assert.equal(boxes.length, 49);
+  const floor = boxes[0];
+  assert.equal(floor.tilt, 0, 'piso nivelado sem tilt vertical');
+  assert.ok(Math.abs(floor.pos[1] + floor.half[1] - 0.03) < 1e-9, 'topo do piso em y=0,03');
+  const rails = boxes.slice(1);
+  assert.equal(rails.filter(b => b.tilt === 0).length, rails.length, 'guardas sem tilt vertical');
+  assert.equal(rails.filter(b => Math.abs(b.yaw ?? 0) > 1e-6).length, rails.length, 'todas as guardas têm yaw horizontal');
+  // Primeiro par de guardas perto de (-0.1, 0) e último perto de (0, +0.1).
+  assert.ok(rails[0].pos[0] > -0.12 && rails[0].pos[0] < -0.06, `x0=${rails[0].pos[0]}`);
+  assert.ok(rails[rails.length - 1].pos[2] > 0.06 && rails[rails.length - 1].pos[2] < 0.14, `zn=${rails[rails.length - 1].pos[2]}`);
 });
 
-test('U-02: geometria do tubo tem shells segmentados com vão livre > bolinha', () => {
+test('U-02: geometria do tubo tem shells segmentados centrados em y=0,05 com vão livre > bolinha', () => {
   const boxes = tubeShells();
   assert.ok(boxes.length >= 8, `segmentos=${boxes.length}`);
-  // Vão livre interno: casca superior a +0.032 (inner+wall=0.028+0.004), inferior a -0.032.
-  const up = boxes.find(b => b.pos[1] > 0.02 && b.half[1] < 0.005);
-  const down = boxes.find(b => b.pos[1] < -0.02 && b.half[1] < 0.005);
-  assert.ok(up && down);
-  const gap = up.pos[1] - up.half[1] - (down.pos[1] + down.half[1]);
-  assert.ok(gap > 0.04, `vão=${gap} > diâmetro da bolinha 0.04`);
-  // Sem cilindro sólido atravessando: nenhuma caixa central cobre o vão em y E z.
-  // As cascas laterais (pos[1]=0) têm half[1] grande, mas isso é esperado (proteção lateral).
-  // O critério correto: nenhuma caixa tem pos[1]≈0 E half[1] grande E half[2] grande (bloco central).
-  const blocking = boxes.filter(b => 
-    Math.abs(b.pos[1]) < 0.001 && b.half[1] > 0.02 && b.half[2] > 0.02
+  // Piso em y=0,030 (topo), teto em y=0,076 (fundo) — vão vertical 0,046 m > diâmetro 0,040 m.
+  const up = boxes.find(b => b.pos[1] > 0.07 && b.half[1] < 0.005);
+  const down = boxes.find(b => b.pos[1] < 0.035 && b.half[1] < 0.005);
+  assert.ok(up && down, 'tubo tem teto acima de 0,07 e piso alinhado a 0,03');
+  const floorTop = down.pos[1] + down.half[1];
+  const ceilBot = up.pos[1] - up.half[1];
+  assert.ok(Math.abs(floorTop - 0.03) < 1e-6, `piso do tubo=${floorTop} deve alinhar em 0,030`);
+  assert.ok(ceilBot - floorTop > 0.04, `vão=${ceilBot - floorTop} > diâmetro da bolinha 0,04`);
+  const blocking = boxes.filter(b =>
+    Math.abs(b.pos[1] - 0.05) < 0.01 && b.half[1] > 0.015 && b.half[2] > 0.015,
   );
   assert.equal(blocking.length, 0, 'nenhuma caixa sólida central atravessa o trajeto');
 });
 
-test('U-02: geometria da ponte cobre 2 células (0.6 m) com piso e guardas', () => {
+test('U-02: geometria da ponte cobre exatas 2 células [-0,10, +0,30] com piso em y=0,03', () => {
   const boxes = bridgeDeck();
   assert.equal(boxes.length, 3); // piso + 2 guardas
   const floor = boxes[0];
-  assert.ok(Math.abs(floor.half[0] - 0.3) < 1e-9, 'meio-comprimento 0.3 m (2 células)');
-  assert.ok(Math.abs(floor.pos[1] - (0.03 - 0.015 / 2)) < 1e-9, 'topo do piso em y=0.03');
+  assert.ok(Math.abs(floor.pos[0] - 0.1) < 1e-9, 'centro em x=+0,10 m');
+  assert.ok(Math.abs(floor.half[0] - 0.2) < 1e-9, 'meio-comprimento 0,20 m (2 células exatas)');
+  assert.ok(Math.abs(floor.pos[1] - (0.03 - 0.015 / 2)) < 1e-9, 'topo do piso em y=0,03');
 });
 
 test('catálogo P4: localBoxes retorna geometria para bridge, tube, curva e fan', () => {

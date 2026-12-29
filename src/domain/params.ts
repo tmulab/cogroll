@@ -9,6 +9,14 @@ import {
 import {
   AIR_SPEED_RANGE, NOZZLE_YAW_OFFSET_RANGE, DEFAULT_AIR_SPEED, DEFAULT_NOZZLE_YAW_OFFSET_DEG,
 } from '../mechanisms/wind.ts';
+import {
+  BELT_SPEED_RANGE, DEFAULT_BELT_SPEED,
+  TRAMPOLINE_SPEED_RANGE, DEFAULT_TRAMPOLINE_SPEED,
+  TRAMPOLINE_TILT_RANGE, DEFAULT_TRAMPOLINE_TILT,
+  PUNCH_SPEED_RANGE, DEFAULT_PUNCH_SPEED,
+  BUMPER_SPEED_RANGE, DEFAULT_BUMPER_SPEED,
+  BOOST_SPEED_RANGE, DEFAULT_BOOST_SPEED,
+} from '../mechanisms/pack2.ts';
 
 export type ParamSpec = {
   key: string;
@@ -31,6 +39,22 @@ export const PARAM_SPECS: Record<string, ParamSpec[]> = {
   fan: [
     { key: 'airSpeed', label: 'Velocidade do ar', min: AIR_SPEED_RANGE[0], max: AIR_SPEED_RANGE[1], step: 0.5, unit: 'm/s', fallback: DEFAULT_AIR_SPEED },
     { key: 'nozzleYawOffsetDeg', label: 'Offset do bico', min: NOZZLE_YAW_OFFSET_RANGE[0], max: NOZZLE_YAW_OFFSET_RANGE[1], step: 1, unit: '°', fallback: DEFAULT_NOZZLE_YAW_OFFSET_DEG },
+  ],
+  conveyor_belt: [
+    { key: 'beltSpeed', label: 'Velocidade da esteira', min: BELT_SPEED_RANGE[0], max: BELT_SPEED_RANGE[1], step: 0.2, unit: 'm/s', fallback: DEFAULT_BELT_SPEED },
+  ],
+  trampoline: [
+    { key: 'bounceSpeed', label: 'Impulso do salto', min: TRAMPOLINE_SPEED_RANGE[0], max: TRAMPOLINE_SPEED_RANGE[1], step: 0.1, unit: 'm/s', fallback: DEFAULT_TRAMPOLINE_SPEED },
+    { key: 'tiltDeg', label: 'Inclinação', min: TRAMPOLINE_TILT_RANGE[0], max: TRAMPOLINE_TILT_RANGE[1], step: 1, unit: '°', fallback: DEFAULT_TRAMPOLINE_TILT },
+  ],
+  side_puncher: [
+    { key: 'punchSpeed', label: 'Força do soco', min: PUNCH_SPEED_RANGE[0], max: PUNCH_SPEED_RANGE[1], step: 0.1, unit: 'm/s', fallback: DEFAULT_PUNCH_SPEED },
+  ],
+  pinball_bumper: [
+    { key: 'bumperSpeed', label: 'Rebote', min: BUMPER_SPEED_RANGE[0], max: BUMPER_SPEED_RANGE[1], step: 0.1, unit: 'm/s', fallback: DEFAULT_BUMPER_SPEED },
+  ],
+  boost_pad: [
+    { key: 'boostSpeed', label: 'Velocidade turbo', min: BOOST_SPEED_RANGE[0], max: BOOST_SPEED_RANGE[1], step: 0.1, unit: 'm/s', fallback: DEFAULT_BOOST_SPEED },
   ],
 };
 

@@ -32,7 +32,7 @@ try {
     assert.match(await page.locator('output').innerText(), /Modo edição/);
 
     const inventory = page.locator('#inventory .inv-item');
-    assert.equal(await inventory.count(), 7);
+    assert.equal(await inventory.count(), 16);
     assert.match(await inventory.nth(0).innerText(), /Reta/);
     assert.match(await inventory.nth(1).innerText(), /Rampa/);
     assert.match(await inventory.nth(2).innerText(), /Curva/);

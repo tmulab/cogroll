@@ -1,0 +1,51 @@
+{
+  "id": "boost_pad",
+  "footprint_m": [
+    0.2,
+    0.06,
+    0.2
+  ],
+  "ports": [
+    {
+      "name": "port_in_w",
+      "kind": "in",
+      "localCenterline": [
+        -0.1,
+        0.05,
+        0
+      ],
+      "direction": [
+        -1,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "port_out_e",
+      "kind": "out",
+      "localCenterline": [
+        0.1,
+        0.05,
+        0
+      ],
+      "direction": [
+        1,
+        0,
+        0
+      ]
+    }
+  ],
+  "movingNodes": [],
+  "materials": [
+    "mat_navy_metal",
+    "mat_brushed_aluminum",
+    "mat_boost_cyan",
+    "mat_brass",
+    "mat_chrome"
+  ],
+  "budget": "simple",
+  "up": "Z-up autoramento -> Y-up runtime (export_yup)",
+  "glb": "public/assets/glb/boost_pad.glb",
+  "thumbnail": "public/assets/thumbnails/boost_pad.png",
+  "source": "blender_5.3_ref_studio"
+}

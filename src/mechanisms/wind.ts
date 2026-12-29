@@ -99,6 +99,7 @@ export function windForceOnBall(
   speed: number,
 ): { x: number; y: number; z: number } {
   const vAir = airVelocityAt(ballPos, origin, dir, speed);
+  if (vAir.x === 0 && vAir.y === 0 && vAir.z === 0) return { x: 0, y: 0, z: 0 };
   return dragForce(vAir, ballVel);
 }
 

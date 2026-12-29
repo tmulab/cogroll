@@ -1,7 +1,5 @@
 {
   "id": "bridge",
-  "glb": "public/assets/glb\\bridge.glb",
-  "thumbnail": "public/assets/thumbnails/bridge.png",
   "footprint_m": [
     0.4,
     0.12,
@@ -42,8 +40,12 @@
   "materials": [
     "mat_brushed_aluminum",
     "mat_navy_metal",
-    "mat_orange"
+    "mat_orange",
+    "mat_chrome"
   ],
-  "budget": "simple",
-  "up": "Z-up autoramento -> Y-up runtime (export_yup)"
+  "budget": "medium",
+  "up": "Z-up autoramento -> Y-up runtime (export_yup)",
+  "glb": "public/assets/glb/bridge.glb",
+  "thumbnail": "public/assets/thumbnails/bridge.png",
+  "source": "blender_5.3_ref_studio"
 }

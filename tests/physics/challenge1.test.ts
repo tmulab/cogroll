@@ -131,3 +131,33 @@ test('P-07: reset elimina energia residual (mola recarregada)', async t => {
   assert.equal(second.phase, 'solved', 'segunda execução após reset deve vencer');
   assert.equal(second.tick, first.tick, 'execução após reset deve ser determinística');
 });
+
+test('P-04b: mola percorre idle -> cocking (recuo) -> firing (empurrão) -> launched e reseta', async t => {
+  const placed = challenge1Solution.map((spec, i) => piece(spec, i));
+  const session = await createSceneSession(challenge1Document, placed);
+  t.after(session.dispose);
+  assert.equal(session.snapshot().mechanisms.spring?.phase, 'idle');
+  assert.equal(session.snapshot().mechanisms.spring?.stroke, 0);
+  session.run();
+  const seen = new Set<string>();
+  let minStroke = 0;
+  let maxStroke = 0;
+  for (let i = 0; i < 600 && session.snapshot().phase === 'running'; i++) {
+    session.step();
+    const sp = session.snapshot().mechanisms.spring;
+    if (sp) {
+      seen.add(sp.phase);
+      minStroke = Math.min(minStroke, sp.stroke);
+      maxStroke = Math.max(maxStroke, sp.stroke);
+    }
+  }
+  assert.ok(seen.has('idle') && seen.has('cocking') && seen.has('firing') && seen.has('launched'),
+    `fases esperadas ausentes: ${[...seen].join(', ')}`);
+  assert.ok(minStroke < -0.02, `recuo insuficiente: minStroke=${minStroke}`);
+  assert.ok(maxStroke > 0.005, `empurrão insuficiente: maxStroke=${maxStroke}`);
+  session.reset();
+  const after = session.snapshot().mechanisms.spring;
+  assert.equal(after?.phase, 'idle');
+  assert.equal(after?.stroke, 0);
+  assert.equal(after?.latchOpen, 0);
+});

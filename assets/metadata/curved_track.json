@@ -1,7 +1,5 @@
 {
   "id": "curved_track",
-  "glb": "public/assets/glb\\curved_track.glb",
-  "thumbnail": "public/assets/thumbnails/curved_track.png",
   "footprint_m": [
     0.2,
     0.09,
@@ -41,9 +39,13 @@
   "movingNodes": [],
   "materials": [
     "mat_brushed_aluminum",
-    "mat_navy_metal",
-    "mat_orange"
+    "mat_orange",
+    "mat_chrome",
+    "mat_navy_metal"
   ],
   "budget": "simple",
-  "up": "Z-up autoramento -> Y-up runtime (export_yup)"
+  "up": "Z-up autoramento -> Y-up runtime (export_yup)",
+  "glb": "public/assets/glb/curved_track.glb",
+  "thumbnail": "public/assets/thumbnails/curved_track.png",
+  "source": "blender_5.3_ref_studio"
 }

@@ -4,6 +4,7 @@
 import { tutorialSolution } from '../levels/tutorial.ts';
 import { challenge1Solution } from '../levels/challenge1.ts';
 import { windSolution } from '../levels/wind.ts';
+import { pack2Solution } from '../levels/pack2-challenge.ts';
 import type { Piece } from './scene.ts';
 
 export type SolutionSpec = {
@@ -18,6 +19,7 @@ export const LEVEL_SOLUTIONS: Record<string, SolutionSpec[]> = {
   tutorial_0: tutorialSolution,
   level_001: challenge1Solution,
   wind_001: windSolution,
+  pack2_001: pack2Solution,
 };
 
 export function hasSolution(levelId: string): boolean {

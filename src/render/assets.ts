@@ -1,6 +1,6 @@
 // Carregamento assíncrono dos 12 GLBs finais com cache e fallback transparente para graybox.
 // Nunca altera a física autoritativa (Rapier); apenas provê a camada visual dos módulos.
-import { Color, Group, Mesh, MeshStandardMaterial, type Object3D } from 'three';
+import { Color, Group, Mesh, MeshPhysicalMaterial, MeshStandardMaterial, type Object3D } from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { boardWidth, cellCenter, heightStep } from '../domain/catalog.ts';
 import type { Piece } from '../domain/scene.ts';
@@ -8,6 +8,8 @@ import type { Piece } from '../domain/scene.ts';
 export const ASSET_IDS = [
   'grid_board', 'marble', 'ball_start', 'straight_track', 'slope_track', 'curved_track',
   'bridge', 'transparent_tube', 'spring_launcher', 'funnel', 'fan', 'goal',
+  'conveyor_belt', 'trampoline', 'side_puncher', 'bumper_prism',
+  'jump_ramp', 'cross_track', 'pinball_bumper', 'boost_pad',
 ] as const;
 
 const SELECTED_EMISSIVE = new Color('#ffd27a');
@@ -76,6 +78,19 @@ export function createAssetLibrary(onLoaded: () => void) {
       const wrapper = new Group();
       const clone = tpl.clone(true);
       clone.position.y = -0.02;
+      clone.traverse(node => {
+        if (!(node instanceof Mesh)) return;
+        node.material = new MeshPhysicalMaterial({
+          color: '#f26f14',
+          roughness: 0.08,
+          metalness: 0.04,
+          clearcoat: 1.0,
+          clearcoatRoughness: 0.04,
+        });
+        node.userData.ownedMaterial = true;
+        node.castShadow = true;
+        node.receiveShadow = true;
+      });
       tagShared(clone, false);
       wrapper.add(clone);
       return wrapper;

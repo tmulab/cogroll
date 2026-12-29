@@ -20,6 +20,14 @@ export const sandboxDocument: SceneDocument = {
       yawQuarterTurns: 0,
       params: {},
     },
+    {
+      id: 'goal',
+      assetId: 'goal',
+      cell: { c: 6, r: 3 },
+      anchorHeightSteps: 0,
+      yawQuarterTurns: 0,
+      params: {},
+    },
   ],
   inventory: [
     { assetId: 'straight_track', quantity: 12 },
@@ -29,6 +37,15 @@ export const sandboxDocument: SceneDocument = {
     { assetId: 'bridge', quantity: 4 },
     { assetId: 'transparent_tube', quantity: 6 },
     { assetId: 'fan', quantity: 4 },
+    { assetId: 'funnel', quantity: 3 },
+    { assetId: 'conveyor_belt', quantity: 4 },
+    { assetId: 'trampoline', quantity: 3 },
+    { assetId: 'side_puncher', quantity: 3 },
+    { assetId: 'bumper_prism', quantity: 4 },
+    { assetId: 'jump_ramp', quantity: 3 },
+    { assetId: 'cross_track', quantity: 4 },
+    { assetId: 'pinball_bumper', quantity: 4 },
+    { assetId: 'boost_pad', quantity: 4 },
   ],
   rules: {
     maxAnchorHeightSteps: 6,
@@ -36,7 +53,7 @@ export const sandboxDocument: SceneDocument = {
     allowStacking: false,
     simulationLimitSeconds: 60,
   },
-  goal: { pieceId: 'none', dwellSeconds: 0.5, maxSpeed: 0.1 },
+  goal: { pieceId: 'goal', dwellSeconds: 0.5, maxSpeed: 0.1 },
 };
 
 export const sandboxLevel: LevelDocument = {
@@ -44,7 +61,7 @@ export const sandboxLevel: LevelDocument = {
   id: SANDBOX_ID,
   title: 'Oficina livre · Construção aberta',
   status: 'validated',
-  objective: 'Modo livre sem objetivo obrigatório — monte sua máquina, teste a física e exporte a construção.',
+  objective: 'Modo livre com chegada ativa — monte sua máquina até o copo verde, teste a física e exporte a construção.',
   board: sandboxDocument.board,
   ball: sandboxDocument.ball,
   fixedPieces: sandboxDocument.fixedPieces,

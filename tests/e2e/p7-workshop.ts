@@ -28,15 +28,15 @@ try {
     page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
 
     await page.goto(`${url}editor.html`);
-    await page.waitForFunction(() => (window as unknown as { __oficina?: OficinaHook }).__oficina?.loadedAssets().length === 12, { timeout: 30000 });
+    await page.waitForFunction(() => (window as unknown as { __oficina?: OficinaHook }).__oficina?.loadedAssets().length === 20, { timeout: 30000 });
     await page.locator('output').filter({ hasNotText: 'Carregando' }).waitFor();
 
-    // Seletor de níveis deve conter os 4 níveis (incluindo oficina livre)
+    // Seletor de níveis deve conter os 5 níveis (incluindo pack2_001 e oficina livre)
     const optionCount = await page.locator('#level-select option').count();
-    assert.equal(optionCount, 4, `esperado 4 níveis no seletor, obteve ${optionCount}`);
+    assert.equal(optionCount, 5, `esperado 5 níveis no seletor, obteve ${optionCount}`);
     await page.selectOption('#level-select', 'sandbox_free');
     assert.match(await page.locator('#objective').innerText(), /Oficina livre/);
-    for (let i = 0; i < 7; i++) {
+    for (let i = 0; i < 16; i++) {
       assert.equal(await page.locator('#inventory .inv-item').nth(i).isDisabled(), false, `slot ${i} deveria estar ativo na oficina livre`);
     }
 

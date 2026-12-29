@@ -1,7 +1,5 @@
 {
   "id": "fan",
-  "glb": "public/assets/glb/fan.glb",
-  "thumbnail": "public/assets/thumbnails/fan.png",
   "footprint_m": [
     0.2,
     0.12,
@@ -21,9 +19,13 @@
   ],
   "materials": [
     "mat_navy_metal",
-    "mat_orange",
-    "mat_brushed_aluminum"
+    "mat_chrome",
+    "mat_rotor_blue",
+    "mat_orange"
   ],
   "budget": "mechanism",
-  "up": "Z-up autoramento -> Y-up runtime (export_yup)"
+  "up": "Z-up autoramento -> Y-up runtime (export_yup)",
+  "glb": "public/assets/glb/fan.glb",
+  "thumbnail": "public/assets/thumbnails/fan.png",
+  "source": "blender_5.3_ref_studio"
 }

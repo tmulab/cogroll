@@ -1,46 +1,71 @@
-// Helpers de DOM do editor (pt-BR): controles, inventário, mensagens temporárias e aria-pressed.
-import { CATALOG, PLACEABLE_IDS } from '../domain/catalog.ts';
+// Helpers de DOM do editor CogRoll (i18n pt-BR/en): controles, inventário, mensagens temporárias e aria-pressed.
+import { PLACEABLE_IDS } from '../domain/catalog.ts';
 import { clampParam, effectiveParam, paramSpecs } from '../domain/params.ts';
+import { assetLabel, paramLabel, t } from '../i18n/index.ts';
 import type { UserPreferences } from './preferences.ts';
 
 export type EditorMode = 'editing' | 'running' | 'paused' | 'solved' | 'failed';
+
+export function editorStatus(mode: EditorMode): string {
+  return t(`editor.status.${mode}`);
+}
 
 export const EDITOR_STATUS: Record<EditorMode, string> = {
   editing: 'Modo edição — monte o percurso',
   running: 'Bola em movimento',
   paused: 'Simulação pausada',
-  solved: 'Bola capturada na chegada',
+  solved: 'Sucesso! Bola capturada na chegada!',
   failed: 'Sem captura — ajuste e tente de novo',
 };
 
 export function queryEditorElements() {
   return {
+    homeLink: document.querySelector<HTMLAnchorElement>('#home-link')!,
     canvas: document.querySelector<HTMLCanvasElement>('canvas')!,
+    celebrationBanner: document.querySelector<HTMLDivElement>('#celebration-banner')!,
     output: document.querySelector('output')!,
     parameters: document.querySelector<HTMLElement>('#parameters')!,
     run: document.querySelector<HTMLButtonElement>('#run')!,
     prove: document.querySelector<HTMLButtonElement>('#prove')!,
     proveFixture: document.querySelector<HTMLButtonElement>('#prove-fixture')!,
+    showSolution: document.querySelector<HTMLButtonElement>('#show-solution')!,
     reset: document.querySelector<HTMLButtonElement>('#reset')!,
     undo: document.querySelector<HTMLButtonElement>('#undo')!,
     redo: document.querySelector<HTMLButtonElement>('#redo')!,
     rotate: document.querySelector<HTMLButtonElement>('#rotate')!,
+    heightUp: document.querySelector<HTMLButtonElement>('#height-up')!,
+    heightDown: document.querySelector<HTMLButtonElement>('#height-down')!,
     remove: document.querySelector<HTMLButtonElement>('#remove')!,
     frame: document.querySelector<HTMLButtonElement>('#frame')!,
     inventory: document.querySelector<HTMLDivElement>('#inventory')!,
     objective: document.querySelector<HTMLElement>('#objective')!,
     save: document.querySelector<HTMLButtonElement>('#save')!,
     export: document.querySelector<HTMLButtonElement>('#export')!,
+    importText: document.querySelector<HTMLSpanElement>('#import-text')!,
     import: document.querySelector<HTMLInputElement>('#import')!,
     levelSelect: document.querySelector<HTMLSelectElement>('#level-select')!,
     cameraSelect: document.querySelector<HTMLSelectElement>('#camera-select')!,
     toggleSound: document.querySelector<HTMLButtonElement>('#toggle-sound')!,
     toggleMotion: document.querySelector<HTMLButtonElement>('#toggle-motion')!,
+    toggleLang: document.querySelector<HTMLButtonElement>('#toggle-lang')!,
     newLevel: document.querySelector<HTMLButtonElement>('#new-level')!,
     editLevel: document.querySelector<HTMLButtonElement>('#edit-level')!,
     authoringPanel: document.querySelector<HTMLDivElement>('#authoring-panel')!,
+    budgetPanel: document.querySelector<HTMLDivElement>('#budget-panel')!,
+    budgetHeading: document.querySelector<HTMLElement>('#budget-heading')!,
+    budgetMaxHLabel: document.querySelector<HTMLSpanElement>('#budget-max-h-label')!,
+    budgetGrid: document.querySelector<HTMLDivElement>('#budget-grid')!,
+    budgetMaxH: document.querySelector<HTMLInputElement>('#budget-max-h')!,
+    budgetProofStatus: document.querySelector<HTMLSpanElement>('#budget-proof-status')!,
+    playtestBtn: document.querySelector<HTMLButtonElement>('#playtest-btn')!,
+    backAuthoringBtn: document.querySelector<HTMLButtonElement>('#back-authoring-btn')!,
     paramPanel: document.querySelector<HTMLDivElement>('#param-panel')!,
     nlForm: document.querySelector<HTMLFormElement>('#nl-form')!,
+    nlIdLabel: document.querySelector<HTMLSpanElement>('#nl-id-label')!,
+    nlTitleLabel: document.querySelector<HTMLSpanElement>('#nl-title-label')!,
+    nlObjectiveLabel: document.querySelector<HTMLSpanElement>('#nl-objective-label')!,
+    nlColsLabel: document.querySelector<HTMLSpanElement>('#nl-cols-label')!,
+    nlRowsLabel: document.querySelector<HTMLSpanElement>('#nl-rows-label')!,
     nlId: document.querySelector<HTMLInputElement>('#nl-id')!,
     nlTitle: document.querySelector<HTMLInputElement>('#nl-title')!,
     nlObjective: document.querySelector<HTMLInputElement>('#nl-objective')!,
@@ -57,9 +82,10 @@ export function updatePreferenceButtons(
 ) {
   el.cameraSelect.value = prefs.cameraPreset;
   el.toggleSound.setAttribute('aria-pressed', String(prefs.sound));
-  el.toggleSound.textContent = prefs.sound ? 'Som: ligado' : 'Som: desligado';
+  el.toggleSound.textContent = prefs.sound ? t('editor.sound.on') : t('editor.sound.off');
   el.toggleMotion.setAttribute('aria-pressed', String(prefs.reducedMotion));
-  el.toggleMotion.textContent = prefs.reducedMotion ? 'Movimento: reduzido' : 'Movimento: normal';
+  el.toggleMotion.textContent = prefs.reducedMotion ? t('editor.motion.reduced') : t('editor.motion.normal');
+  el.toggleLang.textContent = t('editor.langToggle');
 }
 
 export function buildInventory(
@@ -73,7 +99,7 @@ export function buildInventory(
     button.className = 'inv-item';
     button.dataset.asset = assetId;
     button.setAttribute('aria-pressed', 'false');
-    button.innerHTML = `<img class="inv-thumb" src="/assets/thumbnails/${assetId}.png" alt="" width="44" height="44" /><span>${CATALOG[assetId].label}</span><span class="count"></span>`;
+    button.innerHTML = `<img class="inv-thumb" src="/assets/thumbnails/${assetId}.png" alt="" width="44" height="44" /><span>${assetLabel(assetId)}</span><span class="count"></span>`;
     button.addEventListener('click', () => onSelect(assetId));
     container.appendChild(button);
   }
@@ -87,8 +113,6 @@ export function buildLevelSelect(select: HTMLSelectElement, levels: Array<{ id: 
     option.textContent = level.title;
     select.appendChild(option);
   }
-  // O listener é registrado uma única vez; reconstruir a lista (novos níveis custom)
-  // não duplica o handler.
   if (select.dataset.levelSelectBound !== 'true') {
     select.dataset.levelSelectBound = 'true';
     select.addEventListener('change', () => onChange(select.value));
@@ -111,13 +135,14 @@ export function updateInventory(
     item.classList.toggle('selected', active);
     item.setAttribute('aria-pressed', String(active));
     const count = item.querySelector('.count');
-    if (count) count.textContent = `${remaining} restante${remaining === 1 ? '' : 's'}`;
+    if (count) {
+      count.textContent = remaining === 1
+        ? t('editor.remainingOne', { count: remaining })
+        : t('editor.remainingMany', { count: remaining });
+    }
   }
 }
 
-// Painel de parâmetros da peça selecionada (P8): um input por spec (faixas de
-// spring.ts/wind.ts). Parâmetros travados pelo nível (rules.parameterLocks) ficam
-// desabilitados. onChange recebe o valor já dentro da faixa (clamp).
 export function buildParamPanel(
   container: HTMLDivElement,
   assetId: string,
@@ -131,7 +156,7 @@ export function buildParamPanel(
     const label = document.createElement('label');
     label.className = 'param-item';
     const span = document.createElement('span');
-    span.textContent = `${spec.label} (${spec.unit})`;
+    span.textContent = `${paramLabel(spec.key)} (${spec.unit})`;
     const input = document.createElement('input');
     input.type = 'number';
     input.min = String(spec.min);
@@ -143,8 +168,6 @@ export function buildParamPanel(
     input.addEventListener('input', () => {
       onChange(spec.key, clampParam(spec, Number(input.value)));
     });
-    // Ao sair do campo, o display volta ao valor digitado dentro da faixa (corrige
-    // digitação fora da faixa; o valor efetivo já foi aplicado no input).
     input.addEventListener('change', () => {
       input.value = String(clampParam(spec, Number(input.value)));
     });
@@ -166,7 +189,7 @@ export function createStatusFlash(output: HTMLOutputElement, getMode: () => Edit
       output.textContent = text;
       timer = window.setTimeout(() => {
         timer = 0;
-        output.textContent = EDITOR_STATUS[getMode()];
+        output.textContent = editorStatus(getMode());
       }, ms);
     },
   };

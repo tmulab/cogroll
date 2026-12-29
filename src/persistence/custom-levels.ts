@@ -14,7 +14,9 @@ const AUTHORING_QUANTITY = 99;
 // não os posiciona — na autoria, sim).
 export const AUTHORING_ASSET_IDS = [
   'ball_start', 'straight_track', 'slope_track', 'curved_track', 'spring_launcher',
-  'bridge', 'transparent_tube', 'fan', 'funnel', 'goal',
+  'bridge', 'transparent_tube', 'fan', 'funnel',
+  'conveyor_belt', 'trampoline', 'side_puncher', 'bumper_prism',
+  'jump_ramp', 'cross_track', 'pinball_bumper', 'boost_pad', 'goal',
 ] as const;
 
 // Inventário sintético do modo autoria: o painel mostra as 10 peças com contagem alta.
@@ -48,17 +50,18 @@ export function buildDraftLevel(input: DraftInput): LevelDocument {
     ball: { radius: 0.02, mass: 0.003 },
     fixedPieces: [],
     inventory: [],
-    rules: { maxAnchorHeightSteps: 2, allowRotation: true, allowStacking: false, simulationLimitSeconds: 30 },
+    rules: { maxAnchorHeightSteps: 4, allowRotation: true, allowStacking: false, simulationLimitSeconds: 30 },
     goal: { pieceId: '', dwellSeconds: 0.5, maxSpeed: 0.1 },
   };
 }
 
-// Monta o nível publicável a partir das peças posicionadas pelo autor:
-// peças → fixedPieces (ids regenerados); a peça 'goal' designa o objetivo;
-// inventory volta a [] e o status a 'validated'. Valida com validateLevelFull.
+// Monta o nível publicável a partir das peças fixas posicionadas pelo autor e do
+// orçamento exato de peças (inventory opcional — vazio mantém compatibilidade P8).
 export function assembleLevel(
   level: LevelDocument,
   placed: Piece[],
+  inventory: Array<{ assetId: string; quantity: number }> = [],
+  maxAnchorHeightSteps?: number,
 ): { ok: true; level: LevelDocument } | { ok: false; errors: string[] } {
   const fixedPieces = placed.map((p, i) => ({ ...p, id: `fixed_${i + 1}` }));
   const goalPieces = fixedPieces.filter(p => p.assetId === 'goal');
@@ -69,11 +72,18 @@ export function assembleLevel(
   if (fixedPieces.length < 2) {
     return { ok: false, errors: ['Posicione pelo menos 2 peças (ball_start e goal são o mínimo).'] };
   }
+  const cleanInventory = inventory
+    .filter(slot => Number.isInteger(slot.quantity) && slot.quantity > 0)
+    .map(slot => ({ assetId: slot.assetId, quantity: slot.quantity }));
+  const maxH = maxAnchorHeightSteps !== undefined
+    ? Math.max(0, Math.min(6, Math.round(maxAnchorHeightSteps)))
+    : level.rules.maxAnchorHeightSteps;
   const assembled: LevelDocument = {
     ...level,
     status: 'validated',
     fixedPieces,
-    inventory: [],
+    inventory: cleanInventory,
+    rules: { ...level.rules, maxAnchorHeightSteps: maxH },
     goal: { ...level.goal, pieceId: goalPieces[0]!.id },
   };
   const validation = validateLevelFull(assembled);
@@ -138,5 +148,16 @@ export function saveCustomLevel(level: LevelDocument): { ok: boolean; error?: st
     return { ok: true };
   } catch (e) {
     return { ok: false, error: `falha ao gravar localStorage: ${e}` };
+  }
+}
+
+export function deleteCustomLevel(id: string): boolean {
+  try {
+    localStorage.removeItem(`${CUSTOM_PREFIX}${id}`);
+    const next = readIndex().filter(entry => entry !== id);
+    localStorage.setItem(CUSTOM_INDEX_KEY, JSON.stringify(next));
+    return true;
+  } catch {
+    return false;
   }
 }

@@ -107,7 +107,83 @@ export const CATALOG: Record<string, CatalogAsset> = {
     ports: [
       { name: 'port_out_e', kind: 'out', localCenterline: [0.1, 0.05, 0], direction: [1, 0, 0] },
     ],
-    placeable: false,
+    placeable: true,
+  },
+  conveyor_belt: {
+    id: 'conveyor_belt',
+    label: 'Esteira',
+    footprint: [[0, 0]],
+    ports: [
+      { name: 'port_in_w', kind: 'in', localCenterline: [-0.1, 0.05, 0], direction: [-1, 0, 0] },
+      { name: 'port_out_e', kind: 'out', localCenterline: [0.1, 0.05, 0], direction: [1, 0, 0] },
+    ],
+    placeable: true,
+  },
+  trampoline: {
+    id: 'trampoline',
+    label: 'Trampolim',
+    footprint: [[0, 0]],
+    ports: [],
+    placeable: true,
+  },
+  side_puncher: {
+    id: 'side_puncher',
+    label: 'Soco lateral',
+    footprint: [[0, 0]],
+    ports: [
+      { name: 'port_in_w', kind: 'in', localCenterline: [-0.1, 0.05, 0], direction: [-1, 0, 0] },
+      { name: 'port_out_s', kind: 'out', localCenterline: [0, 0.05, 0.1], direction: [0, 0, 1] },
+    ],
+    placeable: true,
+  },
+  bumper_prism: {
+    id: 'bumper_prism',
+    label: 'Defletor 45°',
+    footprint: [[0, 0]],
+    ports: [
+      { name: 'port_in_w', kind: 'in', localCenterline: [-0.1, 0.05, 0], direction: [-1, 0, 0] },
+      { name: 'port_out_s', kind: 'out', localCenterline: [0, 0.05, 0.1], direction: [0, 0, 1] },
+    ],
+    placeable: true,
+  },
+  jump_ramp: {
+    id: 'jump_ramp',
+    label: 'Salto',
+    footprint: [[0, 0]],
+    ports: [
+      { name: 'port_in_w', kind: 'in', localCenterline: [-0.1, 0.05, 0], direction: [-1, 0, 0] },
+      { name: 'port_out_e', kind: 'out', localCenterline: [0.1, 0.095, 0], direction: [1, 0, 0] },
+    ],
+    placeable: true,
+  },
+  cross_track: {
+    id: 'cross_track',
+    label: 'Cruzamento',
+    footprint: [[0, 0]],
+    ports: [
+      { name: 'port_in_w', kind: 'in', localCenterline: [-0.1, 0.05, 0], direction: [-1, 0, 0] },
+      { name: 'port_out_e', kind: 'out', localCenterline: [0.1, 0.05, 0], direction: [1, 0, 0] },
+      { name: 'port_in_n', kind: 'in', localCenterline: [0, 0.05, -0.1], direction: [0, 0, -1] },
+      { name: 'port_out_s', kind: 'out', localCenterline: [0, 0.05, 0.1], direction: [0, 0, 1] },
+    ],
+    placeable: true,
+  },
+  pinball_bumper: {
+    id: 'pinball_bumper',
+    label: 'Bumper',
+    footprint: [[0, 0]],
+    ports: [],
+    placeable: true,
+  },
+  boost_pad: {
+    id: 'boost_pad',
+    label: 'Turbo',
+    footprint: [[0, 0]],
+    ports: [
+      { name: 'port_in_w', kind: 'in', localCenterline: [-0.1, 0.05, 0], direction: [-1, 0, 0] },
+      { name: 'port_out_e', kind: 'out', localCenterline: [0.1, 0.05, 0], direction: [1, 0, 0] },
+    ],
+    placeable: true,
   },
   goal: {
     id: 'goal',

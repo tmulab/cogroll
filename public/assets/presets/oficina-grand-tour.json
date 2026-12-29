@@ -1,0 +1,24 @@
+{
+  "schemaVersion": "0.1.0",
+  "levelId": "sandbox_free",
+  "savedAt": "2026-12-29T06:00:00.000Z",
+  "placed": [
+    { "id": "p1", "assetId": "slope_track", "cell": { "c": 1, "r": 3 }, "anchorHeightSteps": 3, "yawQuarterTurns": 0, "params": {} },
+    { "id": "p2", "assetId": "curved_track", "cell": { "c": 2, "r": 3 }, "anchorHeightSteps": 3, "yawQuarterTurns": 1, "params": {} },
+    { "id": "p3", "assetId": "slope_track", "cell": { "c": 2, "r": 2 }, "anchorHeightSteps": 2, "yawQuarterTurns": 3, "params": {} },
+    { "id": "p4", "assetId": "curved_track", "cell": { "c": 2, "r": 1 }, "anchorHeightSteps": 2, "yawQuarterTurns": 3, "params": {} },
+    { "id": "p5", "assetId": "fan", "cell": { "c": 1, "r": 1 }, "anchorHeightSteps": 2, "yawQuarterTurns": 0, "params": { "airSpeed": 6, "nozzleYawOffsetDeg": 0 } },
+    { "id": "p6", "assetId": "bridge", "cell": { "c": 3, "r": 1 }, "anchorHeightSteps": 2, "yawQuarterTurns": 0, "params": {} },
+    { "id": "p7", "assetId": "curved_track", "cell": { "c": 5, "r": 1 }, "anchorHeightSteps": 2, "yawQuarterTurns": 0, "params": {} },
+    { "id": "p8", "assetId": "spring_launcher", "cell": { "c": 5, "r": 2 }, "anchorHeightSteps": 2, "yawQuarterTurns": 1, "params": { "springK": 20, "compression": 0.022, "angleDeg": 30 } },
+    { "id": "p9", "assetId": "straight_track", "cell": { "c": 5, "r": 4 }, "anchorHeightSteps": 0, "yawQuarterTurns": 1, "params": {} },
+    { "id": "p10", "assetId": "curved_track", "cell": { "c": 5, "r": 5 }, "anchorHeightSteps": 0, "yawQuarterTurns": 1, "params": {} },
+    { "id": "p11", "assetId": "fan", "cell": { "c": 6, "r": 5 }, "anchorHeightSteps": 0, "yawQuarterTurns": 2, "params": { "airSpeed": 7, "nozzleYawOffsetDeg": 0 } },
+    { "id": "p12", "assetId": "transparent_tube", "cell": { "c": 4, "r": 5 }, "anchorHeightSteps": 0, "yawQuarterTurns": 2, "params": {} },
+    { "id": "p13", "assetId": "curved_track", "cell": { "c": 3, "r": 5 }, "anchorHeightSteps": 0, "yawQuarterTurns": 2, "params": {} },
+    { "id": "p14", "assetId": "straight_track", "cell": { "c": 3, "r": 4 }, "anchorHeightSteps": 0, "yawQuarterTurns": 3, "params": {} },
+    { "id": "p15", "assetId": "curved_track", "cell": { "c": 3, "r": 3 }, "anchorHeightSteps": 0, "yawQuarterTurns": 3, "params": {} },
+    { "id": "p16", "assetId": "spring_launcher", "cell": { "c": 4, "r": 3 }, "anchorHeightSteps": 0, "yawQuarterTurns": 0, "params": { "springK": 20, "compression": 0.022, "angleDeg": 30 } },
+    { "id": "p17", "assetId": "straight_track", "cell": { "c": 5, "r": 3 }, "anchorHeightSteps": 0, "yawQuarterTurns": 0, "params": {} }
+  ]
+}

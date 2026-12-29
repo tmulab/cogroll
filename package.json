@@ -11,8 +11,8 @@
     "dev": "vite --host 127.0.0.1 --strictPort",
     "build": "vite build",
     "typecheck": "tsc --noEmit",
-    "test": "node --test tests/unit/kit.test.ts tests/unit/editor.test.ts tests/unit/wind.test.ts tests/unit/persistence.test.ts tests/unit/p7-sandbox.test.ts tests/unit/p8-autoria.test.ts tests/unit/p8-parametros.test.ts tests/physics/fixture-proof.test.ts tests/physics/gravity.test.ts tests/physics/bench.test.ts tests/physics/scene.test.ts tests/physics/challenge1.test.ts tests/physics/wind.test.ts",
-    "test:browser": "node tests/e2e/bootstrap.ts && node tests/e2e/editor.ts && node tests/e2e/p8-autoria.ts && node tests/e2e/p8-parametros.ts && node tests/e2e/p8-prova.ts"
+    "test": "node --test tests/unit/i18n.test.ts tests/unit/kit.test.ts tests/unit/editor.test.ts tests/unit/wind.test.ts tests/unit/persistence.test.ts tests/unit/p7-sandbox.test.ts tests/unit/p8-autoria.test.ts tests/unit/p8-parametros.test.ts tests/unit/glb-alignment.test.ts tests/physics/fixture-proof.test.ts tests/physics/gravity.test.ts tests/physics/bench.test.ts tests/physics/scene.test.ts tests/physics/challenge1.test.ts tests/physics/wind.test.ts tests/physics/integration.test.ts tests/physics/grand-tour.test.ts tests/physics/pack2.test.ts",
+    "test:browser": "node tests/e2e/bootstrap.ts && node tests/e2e/editor.ts && node tests/e2e/p8-autoria.ts && node tests/e2e/p8-parametros.ts && node tests/e2e/p8-prova.ts && node tests/e2e/show-solution.ts"
   },
   "dependencies": {
     "@dimforge/rapier3d-compat": "0.21.0",

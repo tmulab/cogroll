@@ -1,10 +1,8 @@
 {
   "id": "transparent_tube",
-  "glb": "public/assets/glb\\transparent_tube.glb",
-  "thumbnail": "public/assets/thumbnails/transparent_tube.png",
   "footprint_m": [
     0.2,
-    0.09,
+    0.1,
     0.2
   ],
   "ports": [
@@ -40,10 +38,14 @@
   "markers": {},
   "movingNodes": [],
   "materials": [
-    "mat_acrylic",
+    "mat_clear_glass",
+    "mat_brushed_aluminum",
     "mat_orange",
-    "mat_brushed_aluminum"
+    "mat_chrome"
   ],
   "budget": "simple",
-  "up": "Z-up autoramento -> Y-up runtime (export_yup)"
+  "up": "Z-up autoramento -> Y-up runtime (export_yup)",
+  "glb": "public/assets/glb/transparent_tube.glb",
+  "thumbnail": "public/assets/thumbnails/transparent_tube.png",
+  "source": "blender_5.3_ref_studio"
 }

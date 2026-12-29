@@ -1,5 +1,6 @@
-// Presets de câmera e anel de cursor para navegação acessível por teclado (P7).
-import { BoxGeometry, Group, Mesh, MeshBasicMaterial, type OrthographicCamera } from 'three';
+// Presets de câmera em perspectiva de estúdio (estilo referencia-whizzball.jpg)
+// e anel de cursor acessível para navegação por teclado (P7).
+import { BoxGeometry, Group, Mesh, MeshBasicMaterial, type PerspectiveCamera } from 'three';
 import type { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import type { CameraPreset } from '../ui/preferences.ts';
 
@@ -7,22 +8,32 @@ export const CAMERA_ORDER: CameraPreset[] = ['iso', 'top', 'side'];
 
 export function cameraPosition(preset: CameraPreset, mid: number): [number, number, number] {
   switch (preset) {
-    case 'top': return [mid, 3.8, mid + 0.05];
-    case 'side': return [mid, 0.9, mid + 3.2];
+    case 'top': return [mid, 2.75, mid + 0.04];
+    case 'side': return [mid, 0.34, mid + 2.18];
     case 'iso':
-    default: return [mid - 2, 2.5, mid + 2];
+    default: return [mid, 1.56, mid + 2.36];
+  }
+}
+
+export function cameraTarget(preset: CameraPreset, mid: number): [number, number, number] {
+  switch (preset) {
+    case 'side': return [mid, 0.09, mid];
+    case 'top': return [mid, 0.0, mid];
+    case 'iso':
+    default: return [mid, 0.0, mid + 0.14];
   }
 }
 
 export function applyCameraPreset(
-  camera: OrthographicCamera,
+  camera: PerspectiveCamera,
   controls: OrbitControls,
   preset: CameraPreset,
   mid: number,
 ): void {
   const [x, y, z] = cameraPosition(preset, mid);
+  const [tx, ty, tz] = cameraTarget(preset, mid);
   camera.position.set(x, y, z);
-  controls.target.set(mid, 0, mid);
+  controls.target.set(tx, ty, tz);
   controls.update();
   controls.saveState();
 }

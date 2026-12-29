@@ -71,6 +71,23 @@ export function createSoundFeedback(isEnabled: () => boolean) {
         if (!AudioCtx) return;
         if (!ctx) ctx = new AudioCtx();
         const now = ctx.currentTime;
+        if (cue === 'solved') {
+          const notes = [523.25, 659.25, 783.99];
+          notes.forEach((freq, i) => {
+            const t0 = now + i * 0.11;
+            const osc = ctx!.createOscillator();
+            const gain = ctx!.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(freq, t0);
+            gain.gain.setValueAtTime(0.06, t0);
+            gain.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.24);
+            osc.connect(gain);
+            gain.connect(ctx!.destination);
+            osc.start(t0);
+            osc.stop(t0 + 0.26);
+          });
+          return;
+        }
         const osc = ctx.createOscillator();
         const gain = ctx.createGain();
         osc.type = cue === 'fail' ? 'triangle' : 'sine';

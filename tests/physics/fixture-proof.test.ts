@@ -43,12 +43,13 @@ const CASES: Array<{ level: LevelDocument; solution: Spec[]; failures: Array<{ n
   { level: windLevel, solution: windSolution, failures: windFailures },
 ];
 
-test('P8 S-01: registro de soluções cobre os 3 níveis com fixture', () => {
+test('P8 S-01: registro de soluções cobre os 4 níveis com fixture', () => {
   assert.ok(hasSolution('tutorial_0'));
   assert.ok(hasSolution('level_001'));
   assert.ok(hasSolution('wind_001'));
+  assert.ok(hasSolution('pack2_001'));
   assert.ok(!hasSolution('sandbox_free'));
-  assert.deepEqual(Object.keys(LEVEL_SOLUTIONS).sort(), ['level_001', 'tutorial_0', 'wind_001']);
+  assert.deepEqual(Object.keys(LEVEL_SOLUTIONS).sort(), ['level_001', 'pack2_001', 'tutorial_0', 'wind_001']);
 });
 
 test('P8 S-02: solutionPieces converte specs em peças com params', () => {

@@ -1,7 +1,5 @@
 {
   "id": "ball_start",
-  "glb": "public/assets/glb\\ball_start.glb",
-  "thumbnail": "public/assets/thumbnails/ball_start.png",
   "footprint_m": [
     0.2,
     0.16,
@@ -34,10 +32,15 @@
     "mov_release_gate"
   ],
   "materials": [
-    "mat_navy_metal",
     "mat_brushed_aluminum",
+    "mat_clear_glass",
+    "mat_navy_metal",
+    "mat_chrome",
     "mat_orange"
   ],
   "budget": "mechanism",
-  "up": "Z-up autoramento -> Y-up runtime (export_yup)"
+  "up": "Z-up autoramento -> Y-up runtime (export_yup)",
+  "glb": "public/assets/glb/ball_start.glb",
+  "thumbnail": "public/assets/thumbnails/ball_start.png",
+  "source": "blender_5.3_ref_studio"
 }

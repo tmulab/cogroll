@@ -15,3 +15,7 @@ vault/builder/
 assets/pipeline/glb/
 assets/pipeline/glb_v1/
 assets/pipeline/inputs_v1/
+
+# Python cache
+**/__pycache__/
+*.pyc

@@ -3,18 +3,22 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Oficina Mecânica — Editor</title>
-    <link rel="icon" href="data:," />
+    <title>CogRoll — Editor</title>
+    <link rel="icon" href="/assets/marketing/cogroll-emblem.jpg" />
     <link rel="stylesheet" href="/src/editor.css" />
     <script type="module" src="/src/editor-main.ts"></script>
   </head>
   <body>
     <main>
       <header>
-        <h1>Oficina Mecânica</h1>
+        <div class="header-brand">
+          <a id="home-link" href="/" aria-label="Voltar à página inicial">← Início</a>
+          <h1>CogRoll</h1>
+        </div>
         <span id="objective">Tutorial 0 · Ligue início e chegada com rampas</span>
       </header>
       <canvas tabindex="0" aria-label="Tabuleiro do editor 7 por 7. Selecione uma peça no inventário e clique numa célula."></canvas>
+      <div id="celebration-banner" role="status" aria-live="polite" hidden>Sucesso!</div>
       <nav aria-label="Inventário e comandos">
         <div id="inventory" role="toolbar" aria-label="Inventário de peças"></div>
         <div class="commands">
@@ -28,32 +32,46 @@
           </select>
           <button id="toggle-sound" type="button" aria-pressed="false">Som: desligado</button>
           <button id="toggle-motion" type="button" aria-pressed="false">Movimento: normal</button>
+          <button id="toggle-lang" type="button" aria-label="Idioma / Language">Idioma: PT</button>
           <button id="run" disabled>Executar</button>
           <button id="prove" disabled>Provar solução</button>
           <button id="prove-fixture" hidden>Provar fixture</button>
+          <button id="show-solution" hidden>Mostrar solução</button>
           <button id="reset" disabled>Reiniciar</button>
           <button id="undo" disabled>Desfazer</button>
           <button id="redo" disabled>Refazer</button>
           <button id="rotate" disabled>Girar</button>
+          <button id="height-up" disabled>Altura +</button>
+          <button id="height-down" disabled>Altura −</button>
           <button id="remove" disabled>Excluir</button>
           <button id="save">Salvar</button>
           <button id="export">Exportar</button>
           <label class="import-label">
-            Importar
+            <span id="import-text">Importar</span>
             <input id="import" type="file" accept="application/json" aria-label="Importar nível JSON" />
           </label>
           <button id="frame" disabled>Enquadrar tabuleiro</button>
         </div>
         <div id="authoring-panel" hidden>
           <form id="nl-form" aria-label="Criar novo nível">
-            <label>Id <input id="nl-id" type="text" autocomplete="off" required /></label>
-            <label>Título <input id="nl-title" type="text" maxlength="120" required /></label>
-            <label>Objetivo <input id="nl-objective" type="text" maxlength="500" required /></label>
-            <label>Colunas <input id="nl-cols" type="number" min="3" max="20" value="7" required /></label>
-            <label>Linhas <input id="nl-rows" type="number" min="3" max="20" value="7" required /></label>
+            <label><span id="nl-id-label">Id</span> <input id="nl-id" type="text" autocomplete="off" required /></label>
+            <label><span id="nl-title-label">Título</span> <input id="nl-title" type="text" maxlength="120" required /></label>
+            <label><span id="nl-objective-label">Objetivo</span> <input id="nl-objective" type="text" maxlength="500" required /></label>
+            <label><span id="nl-cols-label">Colunas</span> <input id="nl-cols" type="number" min="3" max="20" value="7" required /></label>
+            <label><span id="nl-rows-label">Linhas</span> <input id="nl-rows" type="number" min="3" max="20" value="7" required /></label>
             <button id="nl-create" type="submit">Criar</button>
             <button id="nl-cancel" type="button">Cancelar</button>
           </form>
+        </div>
+        <div id="budget-panel" hidden aria-label="Orçamento exato de peças do desafio">
+          <div class="budget-head">
+            <strong id="budget-heading">Orçamento exato de peças para o jogador</strong>
+            <label class="budget-height"><span id="budget-max-h-label">Altura máx.</span> <input id="budget-max-h" type="number" min="2" max="6" value="4" /></label>
+            <button id="playtest-btn" type="button">Testar desafio</button>
+            <button id="back-authoring-btn" type="button" hidden>Voltar à autoria</button>
+          </div>
+          <div id="budget-grid"></div>
+          <span id="budget-proof-status">Opcional: defina quantidades &gt; 0 para criar um desafio com peças contadas.</span>
         </div>
         <div id="param-panel" hidden aria-label="Parâmetros da peça selecionada"></div>
       </nav>

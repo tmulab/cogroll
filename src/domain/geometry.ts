@@ -3,9 +3,13 @@
 // Superfícies derivadas das portas do catálogo (linha de centro menos o raio da esfera).
 import { cellCenter, heightStep, rotatePlanar } from './catalog.ts';
 import { bridgeDeck, curveChannel, tubeShells } from './p4-geometry.ts';
+import {
+  boostPadBoxes, bumperPrismBoxes, conveyorBeltBoxes, crossTrackBoxes,
+  jumpRampBoxes, pinballBumperBoxes, sidePuncherBoxes, trampolineBoxes,
+} from './pack2-geometry.ts';
 import type { Piece } from './scene.ts';
 
-export type LocalBox = { pos: [number, number, number]; half: [number, number, number]; tilt: number };
+export type LocalBox = { pos: [number, number, number]; half: [number, number, number]; tilt: number; yaw?: number };
 export type Quat = { x: number; y: number; z: number; w: number };
 
 export const TRACK_W = 0.06;
@@ -46,11 +50,13 @@ function track(sy0: number, sy1: number): LocalBox[] {
 
 function goalBasin(): LocalBox[] {
   return [
-    { pos: [0, 0.003, 0], half: [0.1, 0.003, 0.06], tilt: 0 },
-    { pos: [0.095, 0.032, 0], half: [0.005, 0.032, 0.06], tilt: 0 },
-    { pos: [-0.005, 0.022, -0.055], half: [0.095, 0.022, 0.005], tilt: 0 },
-    { pos: [-0.005, 0.022, 0.055], half: [0.095, 0.022, 0.005], tilt: 0 },
-    { pos: [-0.1, 0.01, 0], half: [0.005, 0.01, 0.06], tilt: 0 },
+    { pos: [0, 0.003, 0], half: [0.080, 0.003, 0.072], tilt: 0 },
+    { pos: [0.069, 0.028, 0], half: [0.005, 0.028, 0.056], tilt: 0 },
+    { pos: [0, 0.028, -0.063], half: [0.068, 0.028, 0.005], tilt: 0 },
+    { pos: [0, 0.028, 0.063], half: [0.068, 0.028, 0.005], tilt: 0 },
+    { pos: [0.048, 0.028, -0.048], half: [0.005, 0.028, 0.032], tilt: 0, yaw: Math.PI / 4 },
+    { pos: [0.048, 0.028, 0.048], half: [0.005, 0.028, 0.032], tilt: 0, yaw: -Math.PI / 4 },
+    { pos: [-0.069, 0.009, 0], half: [0.005, 0.009, 0.056], tilt: 0 },
   ];
 }
 
@@ -105,6 +111,22 @@ export function localBoxes(assetId: string): LocalBox[] {
       return springCradle();
     case 'funnel':
       return funnelCone();
+    case 'conveyor_belt':
+      return conveyorBeltBoxes();
+    case 'trampoline':
+      return trampolineBoxes();
+    case 'side_puncher':
+      return sidePuncherBoxes();
+    case 'bumper_prism':
+      return bumperPrismBoxes();
+    case 'jump_ramp':
+      return jumpRampBoxes();
+    case 'cross_track':
+      return crossTrackBoxes();
+    case 'pinball_bumper':
+      return pinballBumperBoxes();
+    case 'boost_pad':
+      return boostPadBoxes();
     case 'goal':
       return goalBasin();
     case 'fan':
@@ -124,7 +146,7 @@ export function worldTransform(local: LocalBox, piece: Piece): WorldBox {
   const { x, z } = cellCenter(piece.cell.c, piece.cell.r);
   const rootY = piece.anchorHeightSteps * heightStep;
   const [lx, lz] = rotatePlanar(local.pos[0], local.pos[2], piece.yawQuarterTurns);
-  const rotation = mulQ(rotY(-piece.yawQuarterTurns * Math.PI / 2), rotZ(local.tilt));
+  const rotation = mulQ(rotY(-piece.yawQuarterTurns * Math.PI / 2 + (local.yaw ?? 0)), rotZ(local.tilt));
   return {
     translation: { x: x + lx, y: rootY + local.pos[1], z: z + lz },
     half: local.half,

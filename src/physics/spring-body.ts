@@ -1,6 +1,6 @@
 // Conjunto dinâmico da mola lançadora no Rapier: âncora rotacionada no eixo de lançamento,
-// placa batedora guiada por junta prismática (curso limitado [-compression, 0]) e trava frontal
-// cinemática que retém a esfera no assento antes da liberação.
+// placa batedora guiada por junta prismática (curso limitado [-compression, 0]), trava
+// frontal cinemática e coreografia mecânica (idle → cocking/recuo → firing → launched/rebote).
 import RAPIER from '@dimforge/rapier3d-compat';
 import { cellCenter, heightStep, rotatePlanar } from '../domain/catalog.ts';
 import { mulQ, rotY, rotZ } from '../domain/geometry.ts';
@@ -9,15 +9,33 @@ import { inSpringCradle, PLATE_MASS, springForce, springParams } from '../mechan
 
 export type Point = { x: number; y: number; z: number };
 export type LaunchEvent = { tick: number; position: Point; speed: number };
+export type SpringPhase = 'idle' | 'cocking' | 'firing' | 'launched';
+
+export type SpringVisualState = {
+  pieceId: string;
+  phase: SpringPhase;
+  stroke: number;
+  compression: number;
+  angleDeg: number;
+  latchOpen: number;
+};
+
+// Duração da fase de recuo/carregamento antes do disparo (36 ticks = 0,30 s sim / ~0,60 s tela).
+export const COCK_TICKS = 36;
 
 export type SpringRig = {
+  pieceId: string;
   params: ReturnType<typeof springParams>;
   seatWorld: Point;
   axis: Point;
   startPlate: Point;
   restPlateWorld: Point;
   plate: RAPIER.RigidBody;
+  plateCollider: RAPIER.Collider;
   gate: RAPIER.RigidBody;
+  phase: SpringPhase;
+  cockTick: number;
+  launchTick: number | null;
   latched: boolean;
   launched: boolean;
   launchEvent: LaunchEvent | null;
@@ -89,11 +107,12 @@ export function createSpringRig(
       .setLinearDamping(0.05)
       .setCcdEnabled(true),
   );
-  world.createCollider(
+  const plateCollider = world.createCollider(
     RAPIER.ColliderDesc.cuboid(plateHalfX, 0.010, 0.010)
       .setMass(PLATE_MASS)
       .setFriction(0.05)
-      .setRestitution(0.1),
+      .setRestitution(0.1)
+      .setSensor(true),
     plate,
   );
 
@@ -103,17 +122,29 @@ export function createSpringRig(
   world.createImpulseJoint(jd, anchor, plate, true);
 
   return {
+    pieceId: piece.id,
     params,
     seatWorld,
     axis,
     startPlate,
     restPlateWorld,
     plate,
+    plateCollider,
     gate,
+    phase: 'idle',
+    cockTick: 0,
+    launchTick: null,
     latched: true,
     launched: false,
     launchEvent: null,
   };
+}
+
+function plateDisp(rig: SpringRig): number {
+  const pp = rig.plate.translation();
+  return (pp.x - rig.restPlateWorld.x) * rig.axis.x
+    + (pp.y - rig.restPlateWorld.y) * rig.axis.y
+    + (pp.z - rig.restPlateWorld.z) * rig.axis.z;
 }
 
 export function stepSpringRig(rig: SpringRig, ball: RAPIER.RigidBody, tick: number): void {
@@ -121,30 +152,69 @@ export function stepSpringRig(rig: SpringRig, ball: RAPIER.RigidBody, tick: numb
   const bv = ball.linvel();
   const speed = Math.hypot(bv.x, bv.y, bv.z);
 
-  if (rig.latched && !rig.launched) {
+  if (rig.phase === 'idle') {
     rig.plate.setTranslation(rig.startPlate, true);
     rig.plate.setLinvel({ x: 0, y: 0, z: 0 }, true);
     rig.plate.resetForces(true);
     if (inSpringCradle(bp, rig.seatWorld, speed)) {
+      rig.phase = 'cocking';
+      rig.cockTick = 0;
+      rig.plateCollider.setSensor(false);
+    }
+    return;
+  }
+
+  if (rig.phase === 'cocking') {
+    rig.plate.setTranslation(rig.startPlate, true);
+    rig.plate.setLinvel({ x: 0, y: 0, z: 0 }, true);
+    rig.plate.resetForces(true);
+    rig.cockTick += 1;
+    if (rig.cockTick >= COCK_TICKS) {
       rig.latched = false;
+      rig.phase = 'firing';
       const g = rig.gate.translation();
       rig.gate.setNextKinematicTranslation({ x: g.x, y: -1, z: g.z });
     }
     return;
   }
 
-  const pp = rig.plate.translation();
-  const disp = (pp.x - rig.restPlateWorld.x) * rig.axis.x
-    + (pp.y - rig.restPlateWorld.y) * rig.axis.y
-    + (pp.z - rig.restPlateWorld.z) * rig.axis.z;
-
+  const disp = plateDisp(rig);
   // Rapier 0.21 mantém forças do usuário entre passos; sempre zerar antes de reaplicar.
   rig.plate.resetForces(true);
-  if (disp < -1e-5 && !rig.launched) {
+  if (disp < -1e-5 && rig.phase === 'firing') {
     const force = springForce(rig.params.k, -disp);
     rig.plate.addForce({ x: force * rig.axis.x, y: force * rig.axis.y, z: force * rig.axis.z }, true);
-  } else if (!rig.launched) {
+  } else if (rig.phase === 'firing') {
     rig.launched = true;
+    rig.phase = 'launched';
+    rig.launchTick = tick;
     rig.launchEvent = { tick, position: { x: bp.x, y: bp.y, z: bp.z }, speed };
   }
+}
+
+export function springVisualState(rig: SpringRig, tick: number): SpringVisualState {
+  const c = rig.params.compression;
+  let stroke = 0;
+  let latchOpen = 0;
+  if (rig.phase === 'cocking') {
+    const u = Math.min(1, rig.cockTick / COCK_TICKS);
+    const ease = 0.5 - 0.5 * Math.cos(Math.PI * u);
+    stroke = -c * ease;
+  } else if (rig.phase === 'firing') {
+    const progress = Math.max(0, Math.min(1, 1 + plateDisp(rig) / Math.max(c, 1e-4)));
+    stroke = -c * (1 - progress) + 0.014 * progress;
+    latchOpen = 1;
+  } else if (rig.phase === 'launched') {
+    const dt = Math.max(0, (tick - (rig.launchTick ?? tick)) / 120);
+    stroke = dt > 0.9 ? 0 : 0.014 * Math.exp(-7 * dt) * Math.cos(34 * dt);
+    latchOpen = 1;
+  }
+  return {
+    pieceId: rig.pieceId,
+    phase: rig.phase,
+    stroke,
+    compression: c,
+    angleDeg: rig.params.angleDeg,
+    latchOpen,
+  };
 }

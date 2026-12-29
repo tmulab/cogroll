@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
   assembleLevel, authoringInventory, AUTHORING_ASSET_IDS, buildDraftLevel,
-  listCustomLevels, sanitizeLevelId, saveCustomLevel,
+  deleteCustomLevel, listCustomLevels, sanitizeLevelId, saveCustomLevel,
 } from '../../src/persistence/custom-levels.ts';
 import { validateLevelFull } from '../../src/persistence/level.ts';
 import { Editor } from '../../src/build/editor.ts';
@@ -91,10 +91,10 @@ test('P8 A-05b: assembleLevel exige pelo menos 2 peças (schema minItems)', () =
   if (!result.ok) assert.ok(result.errors[0].includes('2 peças'));
 });
 
-test('P8 A-06: authoringInventory cobre os 10 assets de autoria com contagem alta', () => {
+test('P8 A-06: authoringInventory cobre os 18 assets de autoria com contagem alta', () => {
   const inv = authoringInventory();
   assert.equal(inv.length, AUTHORING_ASSET_IDS.length);
-  assert.equal(inv.length, 10);
+  assert.equal(inv.length, 18);
   assert.ok(inv.every(slot => slot.quantity === 99));
   const ids = inv.map(s => s.assetId);
   assert.ok(ids.includes('ball_start'));
@@ -156,4 +156,37 @@ test('P8 A-11: Editor em autoria ainda valida posição (fora do board falha)', 
   const authoringEditor = new Editor(board, [], authoringInventory(), rules, true);
   const result = authoringEditor.place('goal', { c: 99, r: 99 });
   assert.equal(result.ok, false);
+});
+
+test('P8 A-12: assembleLevel grava orçamento exato de peças e altura máxima', () => {
+  const draft = buildDraftLevel({ ...draftInput, id: 'desafio_exato' });
+  const result = assembleLevel(
+    draft,
+    [piece('ball_start', 0, 3), piece('goal', 3, 3)],
+    [
+      { assetId: 'slope_track', quantity: 1 },
+      { assetId: 'straight_track', quantity: 1 },
+      { assetId: 'bridge', quantity: 0 },
+    ],
+    5,
+  );
+  assert.equal(result.ok, true);
+  if (!result.ok) return;
+  assert.deepEqual(result.level.inventory, [
+    { assetId: 'slope_track', quantity: 1 },
+    { assetId: 'straight_track', quantity: 1 },
+  ]);
+  assert.equal(result.level.rules.maxAnchorHeightSteps, 5);
+  assert.equal(validateLevelFull(result.level).ok, true);
+});
+
+test('P8 A-13: deleteCustomLevel remove desafio do localStorage e do índice', () => {
+  const draft = buildDraftLevel({ ...draftInput, id: 'desafio_remover' });
+  const assembled = assembleLevel(draft, [piece('ball_start', 0, 3), piece('goal', 3, 3)]);
+  assert.equal(assembled.ok, true);
+  if (!assembled.ok) return;
+  assert.equal(saveCustomLevel(assembled.level).ok, true);
+  assert.equal(listCustomLevels().some(l => l.id === 'desafio_remover'), true);
+  assert.equal(deleteCustomLevel('desafio_remover'), true);
+  assert.equal(listCustomLevels().some(l => l.id === 'desafio_remover'), false);
 });

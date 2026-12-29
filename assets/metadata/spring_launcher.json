@@ -1,7 +1,5 @@
 {
   "id": "spring_launcher",
-  "glb": "public/assets/glb\\spring_launcher.glb",
-  "thumbnail": "public/assets/thumbnails/spring_launcher.png",
   "footprint_m": [
     0.2,
     0.14,
@@ -24,27 +22,29 @@
     }
   ],
   "markers": {
-    "release_center_nominal": [
-      0.05,
-      0.09,
-      0
-    ],
-    "axis_hinge": [
+    "release_center": [
       0,
-      0.025,
+      0.09,
       0
     ]
   },
   "movingNodes": [
+    "mov_assembly",
+    "vis_spring",
     "mov_plate",
-    "mov_latch",
-    "mov_spring_visual"
+    "mov_latch"
   ],
   "materials": [
-    "mat_orange",
+    "mat_navy_metal",
     "mat_brushed_aluminum",
-    "mat_navy_metal"
+    "mat_chrome",
+    "mat_steel_dark",
+    "mat_brass",
+    "mat_orange"
   ],
   "budget": "mechanism",
-  "up": "Z-up autoramento -> Y-up runtime (export_yup)"
+  "up": "Z-up autoramento -> Y-up runtime (export_yup)",
+  "glb": "public/assets/glb/spring_launcher.glb",
+  "thumbnail": "public/assets/thumbnails/spring_launcher.png",
+  "source": "blender_5.3_ref_studio"
 }

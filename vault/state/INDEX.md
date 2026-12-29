@@ -23,3 +23,7 @@ Status: 📋 planned · 🔵 active (max ONE) · ⏸ paused · ✔ done.
 | [p8-autoria-niveis](cells/p8-autoria-niveis.md) | editor | ✔ | 2026-12-28 | — |
 | [p8-parametros-peca](cells/p8-parametros-peca.md) | editor | ✔ | 2026-12-28 | — |
 | [p8-prova-solucao](cells/p8-prova-solucao.md) | editor | ✔ | 2026-12-28 | — |
+| [p9-ponte-teste](cells/p9-ponte-teste.md) | p4-vento | ✔ | 2026-12-28 | — |
+| [p9-vento-calibracao](cells/p9-vento-calibracao.md) | p4-vento | ✔ | 2026-12-28 | — |
+| [p9-integracao-cena](cells/p9-integracao-cena.md) | p4-vento | ✔ | 2026-12-28 | — |
+| [p9-editor-vento](cells/p9-editor-vento.md) | p4-vento | ✔ | 2026-12-28 | — |

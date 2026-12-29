@@ -3,30 +3,119 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Oficina Mecânica — Bancada de teste</title>
-    <link rel="icon" href="data:," />
-    <link rel="stylesheet" href="/src/style.css" />
-    <script type="module" src="/src/main.ts"></script>
+    <title>CogRoll: Oficina de máquinas 3D</title>
+    <meta name="description" content="Jogo e construtor 3D de máquinas com bolinha, física Rapier em 120 Hz e desafios de peças exatas." />
+    <link rel="icon" href="/assets/marketing/cogroll-emblem.jpg" />
+    <link rel="stylesheet" href="/src/landing.css" />
+    <script type="module" src="/src/landing-main.ts"></script>
   </head>
   <body>
+    <header class="site-header">
+      <div class="wrap header-inner">
+        <a class="brand" href="/">
+          <img src="/assets/marketing/cogroll-emblem.jpg" alt="CogRoll" width="40" height="40" />
+          <span>CogRoll</span>
+        </a>
+        <nav class="header-nav" aria-label="Navegação principal">
+          <a href="#desafios" data-i18n="landing.nav.challenges">Desafios</a>
+          <a href="#construtor" data-i18n="landing.nav.builder">Construtor</a>
+          <a href="/editor.html?level=sandbox_free" data-i18n="landing.nav.sandbox">Oficina livre</a>
+          <div id="lang-toggle" class="lang-toggle" role="group" aria-label="Idioma / Language">
+            <button type="button" class="pill" data-lang="pt-BR" aria-pressed="true">PT</button>
+            <button type="button" class="pill" data-lang="en" aria-pressed="false">EN</button>
+          </div>
+          <a class="btn btn--primary btn--small" href="/editor.html?level=tutorial_0" data-i18n="landing.nav.open">Abrir oficina</a>
+        </nav>
+      </div>
+    </header>
+
     <main>
-      <header>
-        <h1>Oficina Mecânica</h1>
-        <span>Bancada 7 × 7 / P1</span>
-      </header>
-      <canvas tabindex="0" aria-label="Bancada com rampa e bacia verde. Use as setas para orbitar e + ou − para o zoom."></canvas>
-      <nav aria-label="Controles da bancada">
-        <button id="run" disabled>Executar</button>
-        <button id="reset" disabled>Reiniciar</button>
-        <span>Reprodução 0,5×</span>
-        <span class="hint">Arraste para orbitar · Role para aproximar</span>
-        <button id="frame" disabled>Enquadrar tabuleiro</button>
-      </nav>
-      <footer>
-        <output>Inicializando a bancada…</output>
-        <span id="parameters"></span>
-      </footer>
-      <noscript>Ative o JavaScript para abrir a bancada 3D.</noscript>
+      <section class="hero">
+        <div class="wrap hero-grid">
+          <div class="hero-copy">
+            <h1 data-i18n="landing.hero.heading">Monte, lance e prove sua máquina.</h1>
+            <p data-i18n="landing.hero.sub">Física 3D real com peças contadas para resolver ou criar desafios.</p>
+            <div class="hero-actions">
+              <a class="btn btn--primary" href="/editor.html?level=tutorial_0" data-i18n="landing.hero.play">Jogar agora</a>
+              <a class="btn" href="/editor.html?mode=builder" data-i18n="landing.hero.create">Criar desafio</a>
+            </div>
+          </div>
+          <div class="hero-stage">
+            <div class="stage-frame">
+              <img id="stage-img" src="/assets/marketing/hero-cogroll.jpg" alt="Bancada 3D do CogRoll com pistas de alumínio, mola cromada e copo verde" width="1280" height="720" />
+            </div>
+            <div class="stage-switch" role="group" aria-label="Alternar imagem da bancada">
+              <button type="button" class="pill" data-stage="/assets/marketing/hero-cogroll.jpg" data-stage-kind="art" data-i18n="landing.stage.art" aria-pressed="true">Arte de estúdio</button>
+              <button type="button" class="pill" data-stage="/assets/marketing/workbench-live.png" data-stage-kind="live" data-i18n="landing.stage.live" aria-pressed="false">Bancada 3D ao vivo</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="desafios" class="band band--tinted">
+        <div class="wrap">
+          <div class="section-head">
+            <div>
+              <h2 data-i18n="landing.gallery.heading">Galeria de desafios</h2>
+              <p data-i18n="landing.gallery.sub">Escolha um percurso oficial com peças exatas ou importe e jogue criações salvas em JSON.</p>
+            </div>
+            <div class="toolbar">
+              <div role="group" aria-label="Filtrar desafios" class="toolbar">
+                <button type="button" class="pill" data-filter="all" data-i18n="landing.filter.all" aria-pressed="true">Todos</button>
+                <button type="button" class="pill" data-filter="official" data-i18n="landing.filter.official" aria-pressed="false">Oficiais</button>
+                <button type="button" class="pill" data-filter="custom" data-i18n="landing.filter.custom" aria-pressed="false">Meus desafios</button>
+              </div>
+              <label class="btn btn--small file-btn">
+                <span data-i18n="landing.import">Importar desafio JSON</span>
+                <input id="hub-import" type="file" accept="application/json" aria-label="Importar desafio JSON" />
+              </label>
+            </div>
+          </div>
+          <p id="hub-message" class="hub-message" role="status" aria-live="polite"></p>
+          <div id="challenge-grid" class="challenge-grid"></div>
+        </div>
+      </section>
+
+      <section id="construtor" class="band">
+        <div class="wrap builder-grid">
+          <div class="builder-media">
+            <img id="builder-img" src="/assets/marketing/challenge-builder.jpg" alt="Construtor de desafios CogRoll com tabuleiro fixo e bandeja de peças contadas" width="1280" height="720" />
+          </div>
+          <div class="builder-copy">
+            <h2 data-i18n="landing.builder.heading">Crie desafios com peças exatas.</h2>
+            <ol class="builder-steps">
+              <li><span><strong data-i18n="landing.builder.step1Title">Posicione o tabuleiro fixo:</strong> <span data-i18n="landing.builder.step1Body">defina saída, obstáculos e o copo verde de chegada.</span></span></li>
+              <li><span><strong data-i18n="landing.builder.step2Title">Escolha o orçamento exato:</strong> <span data-i18n="landing.builder.step2Body">determine quantas rampas, molas, curvas e sopradores o jogador recebe.</span></span></li>
+              <li><span><strong data-i18n="landing.builder.step3Title">Prove antes de publicar:</strong> <span data-i18n="landing.builder.step3Body">resolva o próprio desafio com as peças contadas e salve ou exporte em JSON.</span></span></li>
+            </ol>
+            <a class="btn btn--primary" href="/editor.html?mode=builder" data-i18n="landing.builder.cta">Abrir construtor</a>
+          </div>
+        </div>
+      </section>
+
+      <section id="pecas" class="band band--tinted">
+        <div class="wrap">
+          <div class="section-head">
+            <div>
+              <h2 data-i18n="landing.pieces.heading">As 16 peças da oficina</h2>
+              <p data-i18n="landing.pieces.sub">Clique em qualquer peça para ver seu papel na física em 120 Hz com gravidade de -9,81 m/s².</p>
+            </div>
+          </div>
+          <div id="pieces-strip" class="pieces-strip" role="group" aria-label="Selecionar peça da oficina"></div>
+          <div id="piece-detail" class="piece-detail" aria-live="polite"></div>
+        </div>
+      </section>
     </main>
+
+    <footer class="site-footer">
+      <div class="wrap footer-inner">
+        <span data-i18n="landing.footer.copy">CogRoll (física Rapier 3D e WebGL 2)</span>
+        <div class="footer-links">
+          <a href="/editor.html?level=tutorial_0" data-i18n="landing.footer.editor">Oficina 3D</a>
+          <a href="/editor.html?mode=builder" data-i18n="landing.footer.builder">Criar desafio</a>
+          <a href="/bench.html" data-i18n="landing.footer.bench">Bancada técnica P1</a>
+        </div>
+      </div>
+    </footer>
   </body>
 </html>

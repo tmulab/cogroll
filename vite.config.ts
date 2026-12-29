@@ -6,6 +6,7 @@ export default defineConfig({
       input: {
         main: 'index.html',
         editor: 'editor.html',
+        bench: 'bench.html',
       },
     },
   },
